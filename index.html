@@ -38,6 +38,7 @@
     body.dark tr:hover td { background: #26221e; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    select { cursor: pointer; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
@@ -414,7 +415,6 @@
         <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
         <button class="btn btn-primary factory-only" onclick="openModal()" data-i18n="btn_quick_entry" title="Add a new production or sales entry (Manager only)">+ Quick Entry</button>
         <span class="badge badge-brick" id="role-pill" style="padding:6px 10px;">🔒 Viewer</span>
-        <button class="btn" onclick="handleLogout()" title="Sign out">Logout</button>
         <div class="settings-wrap">
           <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️</button>
           <div class="settings-menu" id="settings-menu">
@@ -439,6 +439,11 @@
             <button class="settings-item admin-only" onclick="resetDemoData()" style="color: var(--red);">
               <span data-i18n="menu_reset">Reset Demo Data</span>
               <span>🔄</span>
+            </button>
+            <div class="settings-divider"></div>
+            <button class="settings-item" onclick="handleLogout()" style="color: var(--red);">
+              <span data-i18n="menu_logout">Logout</span>
+              <span>🚪</span>
             </button>
           </div>
         </div>
@@ -743,37 +748,57 @@
     </div>
   </main>
 
-  <!-- Manage Users Modal (Super Admin & Admin) -->
+  <!-- Add Bhatta Modal (Super Admin) -->
+  <div class="modal-backdrop" id="factory-modal">
+    <div class="modal" style="max-width:400px;">
+      <h3>🏭 Add New Bhatta</h3>
+      <div class="form-group">
+        <label>Bhatta / Factory Name</label>
+        <input type="text" id="new-factory-name" placeholder="e.g. Araria Bhatta" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="document.getElementById('factory-modal').classList.remove('open')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewFactory()">Add Bhatta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop" id="confirm-modal" style="z-index:250;">
+    <div class="modal" style="max-width:380px;">
+      <h3>Confirm Action</h3>
+      <p id="confirm-msg" style="font-size:14px; color:var(--muted); margin-bottom:16px;"></p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn btn-primary" id="confirm-yes-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New User Modal (Super Admin & Admin) -->
   <div class="modal-backdrop" id="users-modal">
-    <div class="modal" style="max-width:520px;">
-      <h3>👥 Manage Users &amp; Roles</h3>
-      <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
-        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">+ Create New User</div>
+    <div class="modal" style="max-width:440px;">
+      <h3>👥 Create New User</h3>
+      <div style="margin-bottom:14px;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <input type="email" id="new-user-email" placeholder="Email" style="padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
           <input type="password" id="new-user-pass" placeholder="Password" style="padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <select id="new-user-role" style="flex:1; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <select id="new-user-role" style="width:100%; min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
             <option value="viewer">🔒 Viewer (Read-only)</option>
             <option value="admin">🔓 Manager (Can enter data)</option>
           </select>
-          <select id="new-user-factory" style="flex:1; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+          <select id="new-user-factory" style="width:100%; min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
             <option value="f1">🏭 Ramnagar Bhatta (Unit 1)</option>
             <option value="f2">🏭 Highway Kiln (Unit 2)</option>
             <option value="all">🌐 All Factories</option>
           </select>
         </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="createNewUser()">Add User</button>
-      </div>
-      <div class="table-wrap" style="margin-bottom:14px;">
-        <table>
-          <thead><tr><th>Email</th><th>Role</th><th>Assigned Bhatta</th><th>Action</th></tr></thead>
-          <tbody id="users-list-body"></tbody>
-        </table>
-      </div>
-      <div class="modal-actions">
-        <button class="btn" onclick="document.getElementById('users-modal').classList.remove('open')">Close</button>
+        <div class="modal-actions">
+          <button class="btn" onclick="document.getElementById('users-modal').classList.remove('open')">Cancel</button>
+          <button class="btn btn-primary" onclick="createNewUser()">Add User</button>
+        </div>
       </div>
     </div>
   </div>
@@ -992,17 +1017,26 @@
     };
 
     const factoryData = {
-      f1: { ready: '1,42,000', green: '68,500', coal: '18.5 Tons', due: '₹1,24,500' },
-      f2: { ready: '86,000', green: '41,200', coal: '11.0 Tons', due: '₹78,000' },
-      all: { ready: '2,28,000', green: '1,09,700', coal: '29.5 Tons', due: '₹2,02,500' }
+      f1: { ready: 142000, green: 68500, coal: 18.5, due: 124500 },
+      f2: { ready: 86000, green: 41200, coal: 11.0, due: 78000 },
+      f3: { ready: 64000, green: 32000, coal: 9.5, due: 45000 }
     };
 
     function switchFactory(factoryId) {
-      const data = factoryData[factoryId] || factoryData.f1;
-      document.getElementById('kpi-ready-bricks').textContent = data.ready;
-      document.getElementById('kpi-green-bricks').textContent = data.green;
-      document.getElementById('kpi-coal-stock').textContent = data.coal;
-      document.getElementById('kpi-due-amount').textContent = data.due;
+      let ready = 0, green = 0, coal = 0, due = 0;
+      if (factoryId === 'all') {
+        factoriesList.forEach(f => {
+          const d = factoryData[f.id] || { ready: 0, green: 0, coal: 0, due: 0 };
+          ready += d.ready; green += d.green; coal += d.coal; due += d.due;
+        });
+      } else {
+        const d = factoryData[factoryId] || { ready: 0, green: 0, coal: 0, due: 0 };
+        ready = d.ready; green = d.green; coal = d.coal; due = d.due;
+      }
+      document.getElementById('kpi-ready-bricks').textContent = ready.toLocaleString('en-IN');
+      document.getElementById('kpi-green-bricks').textContent = green.toLocaleString('en-IN');
+      document.getElementById('kpi-coal-stock').textContent = coal.toFixed(1) + ' Tons';
+      document.getElementById('kpi-due-amount').textContent = '₹' + due.toLocaleString('en-IN');
     }
 
     function exportCSV() {
@@ -1326,17 +1360,36 @@
       renderUsersTable();
     }
 
+    function showConfirm(msg, onYes) {
+      document.getElementById('confirm-msg').textContent = msg;
+      const yesBtn = document.getElementById('confirm-yes-btn');
+      yesBtn.onclick = () => {
+        closeConfirmModal();
+        onYes();
+      };
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
     function toggleUserRole(idx) {
       if (!currentUser || currentUser.role !== 'superadmin') return;
       if (usersList[idx].role === 'superadmin') return;
-      usersList[idx].role = usersList[idx].role === 'admin' ? 'viewer' : 'admin';
-      localStorage.setItem('bw_users', JSON.stringify(usersList));
-      renderUsersTable();
+      const newRoleLabel = usersList[idx].role === 'admin' ? 'Viewer' : 'Manager';
+      showConfirm(`Change ${usersList[idx].email}'s role to ${newRoleLabel}?`, () => {
+        usersList[idx].role = usersList[idx].role === 'admin' ? 'viewer' : 'admin';
+        localStorage.setItem('bw_users', JSON.stringify(usersList));
+        logAudit(`Changed ${usersList[idx].email} role to ${newRoleLabel}`);
+        renderUsersTable();
+      });
     }
 
     const defaultFactories = [
-      { id: 'f1', name: 'Ramnagar Bhatta (Unit 1)' },
-      { id: 'f2', name: 'Highway Kiln (Unit 2)' }
+      { id: 'f1', name: 'Forbesganj Bhatta' },
+      { id: 'f2', name: 'Matihari Bhatta' },
+      { id: 'f3', name: 'Bathnaha Bhatta' }
     ];
     const factoriesList = JSON.parse(localStorage.getItem('bw_factories')) || [...defaultFactories];
     const factoryNames = { all: 'All Factories' };
@@ -1345,22 +1398,27 @@
     function renderFactorySelects() {
       const fSelect = document.getElementById('factory-select');
       const uSelect = document.getElementById('new-user-factory');
-      const opts = factoriesList.map(f => `<option value="${f.id}">🏭 ${f.name}</option>`).join('') + '<option value="all">🌐 All Factories (Combined)</option>';
-      if (fSelect) fSelect.innerHTML = opts;
-      if (uSelect) uSelect.innerHTML = opts;
+      const baseOpts = factoriesList.map(f => `<option value="${f.id}">🏭 ${f.name}</option>`).join('');
+      if (fSelect) fSelect.innerHTML = baseOpts + '<option value="all">🌐 All Managed Factories</option>';
+      if (uSelect) uSelect.innerHTML = baseOpts;
     }
 
     function addNewFactory() {
-      const name = prompt('Enter new Bhatta / Factory name:');
-      if (!name || !name.trim()) return;
+      document.getElementById('new-factory-name').value = '';
+      document.getElementById('factory-modal').classList.add('open');
+    }
+
+    function saveNewFactory() {
+      const name = document.getElementById('new-factory-name').value.trim();
+      if (!name) return;
       const id = 'f' + (factoriesList.length + 1);
-      factoriesList.push({ id, name: name.trim() });
-      factoryNames[id] = name.trim();
-      factoryData[id] = { ready: '0', green: '0', coal: '0 Tons', due: '₹0' };
+      factoriesList.push({ id, name });
+      factoryNames[id] = name;
+      factoryData[id] = { ready: 0, green: 0, coal: 0, due: 0 };
       localStorage.setItem('bw_factories', JSON.stringify(factoriesList));
       renderFactorySelects();
-      logAudit(`Added new Bhatta: ${name.trim()}`);
-      alert(`Added "${name.trim()}"!`);
+      logAudit(`Added new Bhatta: ${name}`);
+      document.getElementById('factory-modal').classList.remove('open');
     }
 
     function renderUsersTable() {
@@ -1373,7 +1431,6 @@
           <td>${u.role === 'superadmin' || !isSuper ? '—' : `<button class="btn" style="padding:4px 8px; font-size:12px;" onclick="toggleUserRole(${idx})">${u.role === 'admin' ? 'Make Viewer' : 'Make Manager'}</button>`}</td>
         </tr>
       `).join('');
-      document.getElementById('users-list-body').innerHTML = rowsHtml;
       const saBody = document.getElementById('sa-users-body');
       if (saBody) saBody.innerHTML = rowsHtml;
       const saTotal = document.getElementById('sa-total-users');
