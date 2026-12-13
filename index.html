@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrickWorks Manager — Inventory &amp; Operations Demo</title>
+  <title>BrickWorks Manager | Inventory &amp; Operations</title>
+  <meta name="description" content="BrickWorks Manager: Inventory, Kiln Production, Workers, and Sales Register" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93822'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EBW%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -415,7 +416,6 @@
       <h2 id="page-title">Dashboard Overview</h2>
       <div class="topbar-actions">
         <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
-        <button class="btn btn-primary factory-only" onclick="openModal()" data-i18n="btn_quick_entry" data-i18n-title="tip_quick_entry" title="Add a new production or sales entry (Manager only)">+ Quick Entry</button>
         <span class="badge badge-brick" id="role-pill" style="padding:6px 10px;">🔒 Viewer</span>
         <div class="settings-wrap">
           <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" data-i18n-title="tip_settings" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️</button>
@@ -860,7 +860,7 @@
         <input type="number" id="entry-amount" placeholder="e.g. 35000" />
       </div>
       <div class="form-group" id="group-paid" style="display:none;">
-        <label>Paid Amount (₹) — leave blank if full paid</label>
+        <label>Paid Amount (₹) - leave blank if full paid</label>
         <input type="number" id="entry-paid" placeholder="e.g. 20000" />
       </div>
       <div class="modal-actions">
@@ -1211,6 +1211,15 @@
       applyLang();
     }
 
+    function updatePageMeta() {
+      const pageTitle = i18n[currentLang]['title_' + activeTab] || 'BrickWorks';
+      document.title = `BrickWorks | ${pageTitle}`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute('content', `BrickWorks - ${pageTitle}`);
+      }
+    }
+
     function applyLang() {
       const dict = i18n[currentLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1223,6 +1232,7 @@
       });
       document.getElementById('lang-badge').textContent = currentLang === 'en' ? 'English' : 'हिंदी';
       document.getElementById('page-title').textContent = dict['title_' + activeTab];
+      updatePageMeta();
     }
 
     if (localStorage.getItem('bw_lang') === 'hi') {
@@ -1402,7 +1412,9 @@
       document.getElementById('tab-' + tabId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      document.getElementById('page-title').textContent = i18n[currentLang]['title_' + tabId] || 'BrickWorks';
+      const pageTitle = i18n[currentLang]['title_' + tabId] || 'BrickWorks';
+      document.getElementById('page-title').textContent = pageTitle;
+      updatePageMeta();
     }
 
     const defaultUsers = [
@@ -1467,14 +1479,16 @@
       isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin';
       const isSuper = currentUser.role === 'superadmin';
 
-      document.querySelectorAll('.btn-primary, .admin-only').forEach(el => {
-        if (!el.closest('#login-screen')) el.style.display = isAdmin ? '' : 'none';
+      document.querySelectorAll('.factory-only').forEach(el => {
+        el.style.display = isSuper ? 'none' : '';
       });
       document.querySelectorAll('.super-only').forEach(el => {
         el.style.display = isSuper ? '' : 'none';
       });
-      document.querySelectorAll('.factory-only').forEach(el => {
-        el.style.display = isSuper ? 'none' : '';
+      document.querySelectorAll('.btn-primary, .admin-only').forEach(el => {
+        if (!el.closest('#login-screen') && !(isSuper && el.classList.contains('factory-only'))) {
+          el.style.display = isAdmin ? '' : 'none';
+        }
       });
       const pill = document.getElementById('role-pill');
       if (pill) {
@@ -1493,6 +1507,7 @@
         fSelect.disabled = currentUser.factory !== 'all';
         switchFactory(currentUser.factory);
       }
+      updatePageMeta();
     }
 
     function applyAdminUI() { applyAuthUI(); }
