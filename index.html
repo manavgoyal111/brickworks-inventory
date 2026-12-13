@@ -293,6 +293,36 @@
     .settings-item:hover { background: var(--surface-alt); }
     .settings-divider { height: 1px; background: var(--border); margin: 4px 0; }
 
+    /* Login Overlay */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.12);
+      width: 100%;
+      max-width: 400px;
+      padding: 28px 24px;
+    }
+    .login-card h2 { font-size: 20px; margin-bottom: 4px; }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .demo-accounts {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .demo-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
     @media print {
       .sidebar, .topbar-actions, .btn, .admin-only { display: none !important; }
       body { background: #fff; color: #000; }
@@ -311,6 +341,41 @@
   </style>
 </head>
 <body class="sidebar-collapsed">
+  <!-- Login Screen -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <div class="brand-icon">BW</div>
+        <div>
+          <h2>BrickWorks Manager</h2>
+          <p style="margin:0;">Sign in to access your kiln register</p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="e.g. superadmin@brickworks.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div style="position:relative;">
+          <input type="password" id="login-pass" placeholder="Enter password" style="padding-right:38px;" />
+          <button type="button" id="toggle-pass-btn" onclick="togglePassVisibility()" title="Show / Hide password" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; border:none; cursor:pointer; color:var(--muted); display:grid; place-items:center; padding:2px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="login-error" style="color:var(--red); font-size:12.5px; margin-bottom:10px; display:none;">Invalid email or password</div>
+      <button class="btn btn-primary" style="width:100%; padding:10px;" onclick="handleLogin()">Sign In</button>
+      <div class="demo-accounts">
+        <strong>Demo Quick Fill:</strong>
+        <div class="demo-pills">
+          <button class="btn" onclick="fillLogin('manav@brickworks.com','super123')" title="Super Admin">Manav</button>
+          <button class="btn" onclick="fillLogin('sashi@brickworks.com','manager123')" title="Manager">Sashi</button>
+          <button class="btn" onclick="fillLogin('user@brickworks.com','viewer123')" title="Viewer">User</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <aside class="sidebar">
     <div class="brand" style="justify-content:space-between;">
       <div style="display:flex; align-items:center; gap:10px;">
@@ -347,10 +412,11 @@
       <h2 id="page-title">Dashboard Overview</h2>
       <div class="topbar-actions">
         <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
-        <button class="btn btn-primary" onclick="openModal()" data-i18n="btn_quick_entry" title="Add a new production or sales entry (Admin only)">+ Quick Entry</button>
-        <button class="btn" id="admin-btn" onclick="toggleAdminMode()" title="Click to unlock Admin mode (PIN: 1234) to add entries, or lock back to Viewer"><span id="admin-badge">🔒 Viewer</span></button>
+        <button class="btn btn-primary factory-only" onclick="openModal()" data-i18n="btn_quick_entry" title="Add a new production or sales entry (Manager only)">+ Quick Entry</button>
+        <span class="badge badge-brick" id="role-pill" style="padding:6px 10px;">🔒 Viewer</span>
+        <button class="btn" onclick="handleLogout()" title="Sign out">Logout</button>
         <div class="settings-wrap">
-          <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️ <span data-i18n="btn_settings">Options</span> ▾</button>
+          <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️</button>
           <div class="settings-menu" id="settings-menu">
             <button class="settings-item" onclick="toggleLang()">
               <span data-i18n="menu_lang">Language</span>
@@ -360,12 +426,12 @@
               <span data-i18n="menu_theme">Theme</span>
               <strong id="theme-badge">🌙 Dark</strong>
             </button>
-            <div class="settings-divider"></div>
-            <button class="settings-item" onclick="exportCSV()">
+            <div class="settings-divider factory-only"></div>
+            <button class="settings-item factory-only" onclick="exportCSV()">
               <span data-i18n="menu_export">Export CSV (Excel)</span>
               <span>📥</span>
             </button>
-            <button class="settings-item" onclick="window.print()">
+            <button class="settings-item factory-only" onclick="window.print()">
               <span data-i18n="menu_print">Print Register</span>
               <span>🖨️</span>
             </button>
@@ -382,6 +448,49 @@
     <div class="content">
       <!-- DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel active">
+        <div id="superadmin-dash-content" style="display:none;">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Users</div>
+              <div class="kpi-value" id="sa-total-users">3</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Managers (Admin)</div>
+              <div class="kpi-value" id="sa-total-managers">1</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Viewers</div>
+              <div class="kpi-value" id="sa-total-viewers">1</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>👥 All Users &amp; Roles</h3>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="addNewFactory()">+ Add Bhatta</button>
+                <button class="btn btn-primary" onclick="openUsersModal()">+ Manage Users</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Email</th><th>Role</th><th>Assigned Bhatta</th><th>Action</th></tr></thead>
+                <tbody id="sa-users-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>📜 Recent Activity (Audit Log)</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead>
+                <tbody id="audit-log-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div id="factory-dash-content">
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-label" data-i18n="kpi_ready">Ready Bricks (In Stock)</div>
@@ -450,6 +559,7 @@
               </table>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
@@ -632,6 +742,41 @@
       </section>
     </div>
   </main>
+
+  <!-- Manage Users Modal (Super Admin & Admin) -->
+  <div class="modal-backdrop" id="users-modal">
+    <div class="modal" style="max-width:520px;">
+      <h3>👥 Manage Users &amp; Roles</h3>
+      <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px;">
+        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">+ Create New User</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <input type="email" id="new-user-email" placeholder="Email" style="padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
+          <input type="password" id="new-user-pass" placeholder="Password" style="padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <select id="new-user-role" style="flex:1; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+            <option value="viewer">🔒 Viewer (Read-only)</option>
+            <option value="admin">🔓 Manager (Can enter data)</option>
+          </select>
+          <select id="new-user-factory" style="flex:1; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+            <option value="f1">🏭 Ramnagar Bhatta (Unit 1)</option>
+            <option value="f2">🏭 Highway Kiln (Unit 2)</option>
+            <option value="all">🌐 All Factories</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createNewUser()">Add User</button>
+      </div>
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead><tr><th>Email</th><th>Role</th><th>Assigned Bhatta</th><th>Action</th></tr></thead>
+          <tbody id="users-list-body"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="document.getElementById('users-modal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Quick Entry Modal -->
   <div class="modal-backdrop" id="modal">
@@ -960,6 +1105,9 @@
       localStorage.removeItem('bw_production');
       localStorage.removeItem('bw_sales');
       localStorage.removeItem('bw_workers');
+      localStorage.removeItem('bw_users');
+      localStorage.removeItem('bw_factories');
+      localStorage.removeItem('bw_audit');
       location.reload();
     }
 
@@ -969,6 +1117,7 @@
       if (amt > 0) {
         workersData[idx].advance += amt;
         saveToStorage();
+        logAudit(`Gave ₹${amt} Peshgi advance to ${workersData[idx].name}`);
         renderTables();
       }
     }
@@ -1066,32 +1215,173 @@
       document.getElementById('page-title').textContent = i18n[currentLang]['title_' + tabId] || 'BrickWorks';
     }
 
-    let isAdmin = localStorage.getItem('bw_admin') === 'true';
+    const defaultUsers = [
+      { email: 'manav@brickworks.com', pass: 'super123', role: 'superadmin', factory: 'all' },
+      { email: 'sashi@brickworks.com', pass: 'manager123', role: 'admin', factory: 'f1' },
+      { email: 'user@brickworks.com', pass: 'viewer123', role: 'viewer', factory: 'f1' }
+    ];
+    const usersList = JSON.parse(localStorage.getItem('bw_users')) || [...defaultUsers];
+    let currentUser = JSON.parse(localStorage.getItem('bw_current_user')) || null;
+    let isAdmin = false;
 
-    function applyAdminUI() {
-      const entryBtns = document.querySelectorAll('.btn-primary, .admin-only');
-      entryBtns.forEach(btn => {
-        btn.style.display = isAdmin ? '' : 'none';
-      });
-      const badge = document.getElementById('admin-badge');
-      if (badge) badge.textContent = isAdmin ? '🔓 Admin' : '🔒 Viewer';
+    function togglePassVisibility() {
+      const inp = document.getElementById('login-pass');
+      const btn = document.getElementById('toggle-pass-btn');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.innerHTML = show
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     }
 
-    function toggleAdminMode() {
-      if (isAdmin) {
-        isAdmin = false;
-        localStorage.setItem('bw_admin', 'false');
-        applyAdminUI();
-      } else {
-        const pin = prompt('Enter Admin PIN (Demo PIN: 1234):');
-        if (pin === '1234') {
-          isAdmin = true;
-          localStorage.setItem('bw_admin', 'true');
-          applyAdminUI();
-        } else if (pin !== null) {
-          alert('Incorrect PIN');
-        }
+    function fillLogin(email, pass) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-pass').value = pass;
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const user = usersList.find(u => u.email.toLowerCase() === email && u.pass === pass);
+      if (!user) {
+        document.getElementById('login-error').style.display = 'block';
+        return;
       }
+      document.getElementById('login-error').style.display = 'none';
+      currentUser = user;
+      localStorage.setItem('bw_current_user', JSON.stringify(user));
+      applyAuthUI();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem('bw_current_user');
+      applyAuthUI();
+    }
+
+    function applyAuthUI() {
+      const screen = document.getElementById('login-screen');
+      if (!currentUser) {
+        screen.style.display = 'grid';
+        return;
+      }
+      screen.style.display = 'none';
+      isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin';
+      const isSuper = currentUser.role === 'superadmin';
+
+      document.querySelectorAll('.btn-primary, .admin-only').forEach(el => {
+        if (!el.closest('#login-screen')) el.style.display = isAdmin ? '' : 'none';
+      });
+      document.querySelectorAll('.super-only').forEach(el => {
+        el.style.display = isSuper ? '' : 'none';
+      });
+      document.querySelectorAll('.factory-only').forEach(el => {
+        el.style.display = isSuper ? 'none' : '';
+      });
+      const pill = document.getElementById('role-pill');
+      if (pill) {
+        pill.textContent = isSuper ? '👑 Super Admin' : (isAdmin ? '🔓 Manager' : '🔒 Viewer');
+      }
+      const superDash = document.getElementById('superadmin-dash-content');
+      const factoryDash = document.getElementById('factory-dash-content');
+      if (superDash && factoryDash) {
+        superDash.style.display = isSuper ? 'block' : 'none';
+        factoryDash.style.display = isSuper ? 'none' : 'block';
+        if (isSuper) renderUsersTable();
+      }
+      const fSelect = document.getElementById('factory-select');
+      if (fSelect && currentUser.factory) {
+        fSelect.value = currentUser.factory;
+        fSelect.disabled = currentUser.factory !== 'all';
+        switchFactory(currentUser.factory);
+      }
+    }
+
+    function applyAdminUI() { applyAuthUI(); }
+
+    function openUsersModal() {
+      renderUsersTable();
+      document.getElementById('users-modal').classList.add('open');
+    }
+
+    function createNewUser() {
+      if (!isAdmin) return;
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+      const pass = document.getElementById('new-user-pass').value;
+      const role = document.getElementById('new-user-role').value === 'admin' ? 'admin' : 'viewer';
+      const factory = document.getElementById('new-user-factory').value || 'f1';
+      if (!email || !pass) {
+        alert('Please enter both email and password.');
+        return;
+      }
+      if (usersList.some(u => u.email.toLowerCase() === email)) {
+        alert('A user with this email already exists.');
+        return;
+      }
+      usersList.push({ email, pass, role, factory });
+      localStorage.setItem('bw_users', JSON.stringify(usersList));
+      logAudit(`Created user ${email} (${role})`);
+      document.getElementById('new-user-email').value = '';
+      document.getElementById('new-user-pass').value = '';
+      renderUsersTable();
+    }
+
+    function toggleUserRole(idx) {
+      if (!currentUser || currentUser.role !== 'superadmin') return;
+      if (usersList[idx].role === 'superadmin') return;
+      usersList[idx].role = usersList[idx].role === 'admin' ? 'viewer' : 'admin';
+      localStorage.setItem('bw_users', JSON.stringify(usersList));
+      renderUsersTable();
+    }
+
+    const defaultFactories = [
+      { id: 'f1', name: 'Ramnagar Bhatta (Unit 1)' },
+      { id: 'f2', name: 'Highway Kiln (Unit 2)' }
+    ];
+    const factoriesList = JSON.parse(localStorage.getItem('bw_factories')) || [...defaultFactories];
+    const factoryNames = { all: 'All Factories' };
+    factoriesList.forEach(f => { factoryNames[f.id] = f.name; });
+
+    function renderFactorySelects() {
+      const fSelect = document.getElementById('factory-select');
+      const uSelect = document.getElementById('new-user-factory');
+      const opts = factoriesList.map(f => `<option value="${f.id}">🏭 ${f.name}</option>`).join('') + '<option value="all">🌐 All Factories (Combined)</option>';
+      if (fSelect) fSelect.innerHTML = opts;
+      if (uSelect) uSelect.innerHTML = opts;
+    }
+
+    function addNewFactory() {
+      const name = prompt('Enter new Bhatta / Factory name:');
+      if (!name || !name.trim()) return;
+      const id = 'f' + (factoriesList.length + 1);
+      factoriesList.push({ id, name: name.trim() });
+      factoryNames[id] = name.trim();
+      factoryData[id] = { ready: '0', green: '0', coal: '0 Tons', due: '₹0' };
+      localStorage.setItem('bw_factories', JSON.stringify(factoriesList));
+      renderFactorySelects();
+      logAudit(`Added new Bhatta: ${name.trim()}`);
+      alert(`Added "${name.trim()}"!`);
+    }
+
+    function renderUsersTable() {
+      const isSuper = currentUser && currentUser.role === 'superadmin';
+      const rowsHtml = usersList.map((u, idx) => `
+        <tr>
+          <td>${u.email}</td>
+          <td><strong>${u.role === 'superadmin' ? '👑 Super Admin' : (u.role === 'admin' ? '🔓 Manager' : '🔒 Viewer')}</strong></td>
+          <td>${factoryNames[u.factory] || 'Ramnagar Bhatta'}</td>
+          <td>${u.role === 'superadmin' || !isSuper ? '—' : `<button class="btn" style="padding:4px 8px; font-size:12px;" onclick="toggleUserRole(${idx})">${u.role === 'admin' ? 'Make Viewer' : 'Make Manager'}</button>`}</td>
+        </tr>
+      `).join('');
+      document.getElementById('users-list-body').innerHTML = rowsHtml;
+      const saBody = document.getElementById('sa-users-body');
+      if (saBody) saBody.innerHTML = rowsHtml;
+      const saTotal = document.getElementById('sa-total-users');
+      const saMgrs = document.getElementById('sa-total-managers');
+      const saViewers = document.getElementById('sa-total-viewers');
+      if (saTotal) saTotal.textContent = usersList.length;
+      if (saMgrs) saMgrs.textContent = usersList.filter(u => u.role === 'admin').length;
+      if (saViewers) saViewers.textContent = usersList.filter(u => u.role === 'viewer').length;
     }
 
     function openModal(type) {
@@ -1136,7 +1426,28 @@
         });
       }
       saveToStorage();
-      renderTables();
+      const auditLog = JSON.parse(localStorage.getItem('bw_audit')) || [
+      { time: 'Today, 10:15 AM', user: 'sashi@brickworks.com', action: 'Logged 6,500 bricks molding (Ramesh & Team)' },
+      { time: 'Today, 11:30 AM', user: 'sashi@brickworks.com', action: 'Dispatched 10,000 Awwal bricks to Patel Builders' }
+    ];
+
+    function logAudit(action) {
+      const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const user = currentUser ? currentUser.email : 'system';
+      auditLog.unshift({ time: 'Today, ' + time, user, action });
+      localStorage.setItem('bw_audit', JSON.stringify(auditLog.slice(0, 30)));
+      renderAuditLog();
+    }
+
+    function renderAuditLog() {
+      const el = document.getElementById('audit-log-body');
+      if (!el) return;
+      el.innerHTML = auditLog.map(a => `<tr><td>${a.time}</td><td>${a.user}</td><td>${a.action}</td></tr>`).join('');
+    }
+
+    renderTables();
+    renderFactorySelects();
+    renderAuditLog();
     applyAdminUI();
       closeModal();
       document.getElementById('entry-name').value = '';
@@ -1144,7 +1455,28 @@
       document.getElementById('entry-amount').value = '';
     }
 
+    const auditLog = JSON.parse(localStorage.getItem('bw_audit')) || [
+      { time: 'Today, 10:15 AM', user: 'sashi@brickworks.com', action: 'Logged 6,500 bricks molding (Ramesh & Team)' },
+      { time: 'Today, 11:30 AM', user: 'sashi@brickworks.com', action: 'Dispatched 10,000 Awwal bricks to Patel Builders' }
+    ];
+
+    function logAudit(action) {
+      const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const user = currentUser ? currentUser.email : 'system';
+      auditLog.unshift({ time: 'Today, ' + time, user, action });
+      localStorage.setItem('bw_audit', JSON.stringify(auditLog.slice(0, 30)));
+      renderAuditLog();
+    }
+
+    function renderAuditLog() {
+      const el = document.getElementById('audit-log-body');
+      if (!el) return;
+      el.innerHTML = auditLog.map(a => `<tr><td>${a.time}</td><td>${a.user}</td><td>${a.action}</td></tr>`).join('');
+    }
+
     renderTables();
+    renderFactorySelects();
+    renderAuditLog();
     applyAdminUI();
   </script>
 </body>
