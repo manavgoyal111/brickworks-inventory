@@ -39,6 +39,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     select { cursor: pointer; }
+    input, select { background: var(--surface); color: var(--text); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
@@ -109,12 +110,13 @@
       padding-inline: 8px;
     }
     body.sidebar-collapsed .sidebar { width: 68px; padding: 16px 8px; align-items: center; }
-    body.sidebar-collapsed .brand { justify-content: center; padding: 4px 0 16px; }
+    body.sidebar-collapsed .brand { justify-content: center !important; padding: 4px 0 16px; width: 100%; gap: 0; }
+    body.sidebar-collapsed .brand > div,
     body.sidebar-collapsed .brand-icon,
     body.sidebar-collapsed .brand-text,
     body.sidebar-collapsed .factory-wrap,
     body.sidebar-collapsed .sidebar-footer { display: none; }
-    body.sidebar-collapsed .nav-btn { justify-content: center; padding: 10px; }
+    body.sidebar-collapsed .nav-btn { justify-content: center; padding: 10px; gap: 0; }
     body.sidebar-collapsed .nav-text { display: none; }
 
     /* Main */
@@ -388,7 +390,7 @@
       </div>
       <button onclick="toggleSidebar()" title="Collapse or expand sidebar" style="background:transparent; border:1px solid rgba(255,255,255,0.18); color:#fff; border-radius:6px; padding:4px 8px; cursor:pointer; font-size:14px;">☰</button>
     </div>
-    <div class="factory-wrap" style="padding: 0 6px 14px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="factory-wrap factory-only" style="padding: 0 6px 14px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
       <label for="factory-select" style="display:block; font-size:11px; color:#a69c94; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="factory_label">Active Factory</label>
       <select id="factory-select" onchange="switchFactory(this.value)" title="Switch between your brick kiln units or view combined totals" style="width:100%; padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.15); background:#2c2622; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
         <option value="f1">🏭 Ramnagar Bhatta (Unit 1)</option>
@@ -397,15 +399,11 @@
       </select>
     </div>
     <button class="nav-btn active" onclick="switchTab('dashboard', this)" title="View stock summary, coal alerts, and today's activity"><span>📊</span> <span class="nav-text" data-i18n="nav_dashboard">Dashboard</span></button>
-    <button class="nav-btn" onclick="switchTab('production', this)" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)"><span>🧱</span> <span class="nav-text" data-i18n="nav_production">Production &amp; Kiln</span></button>
-    <button class="nav-btn" onclick="switchTab('supplies', this)" title="Track coal, clay, sand, and diesel stock levels"><span>🪨</span> <span class="nav-text" data-i18n="nav_supplies">Supplies &amp; Fuel</span></button>
-    <button class="nav-btn" onclick="switchTab('workers', this)" title="Manage worker earnings, advances (Peshgi), and net pay"><span>👷</span> <span class="nav-text" data-i18n="nav_workers">Workers &amp; Pay</span></button>
-    <button class="nav-btn" onclick="switchTab('sales', this)" title="Record brick dispatches, vehicle numbers, and customer balances"><span>🚚</span> <span class="nav-text" data-i18n="nav_sales">Sales &amp; Dispatch</span></button>
-    <button class="nav-btn" onclick="switchTab('expenses', this)" title="Log daily fuel, repair, and miscellaneous cash expenses"><span>💵</span> <span class="nav-text" data-i18n="nav_expenses">Expenses &amp; Cash</span></button>
-    <div class="sidebar-footer">
-      Demo Mode • Saved Locally<br/>
-      <button onclick="resetDemoData()" style="margin-top:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#d6cfc8; padding:4px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset Demo Data</button>
-    </div>
+    <button class="nav-btn factory-only" onclick="switchTab('production', this)" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)"><span>🧱</span> <span class="nav-text" data-i18n="nav_production">Production &amp; Kiln</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('supplies', this)" title="Track coal, clay, sand, and diesel stock levels"><span>🪨</span> <span class="nav-text" data-i18n="nav_supplies">Supplies &amp; Fuel</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('workers', this)" title="Manage worker earnings, advances (Peshgi), and net pay"><span>👷</span> <span class="nav-text" data-i18n="nav_workers">Workers &amp; Pay</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('sales', this)" title="Record brick dispatches, vehicle numbers, and customer balances"><span>🚚</span> <span class="nav-text" data-i18n="nav_sales">Sales &amp; Dispatch</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('expenses', this)" title="Log daily fuel, repair, and miscellaneous cash expenses"><span>💵</span> <span class="nav-text" data-i18n="nav_expenses">Expenses &amp; Cash</span></button>
   </aside>
 
   <main class="main">
@@ -456,40 +454,48 @@
         <div id="superadmin-dash-content" style="display:none;">
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label">Total Users</div>
+              <div class="kpi-label" data-i18n="sa_total_bhattas">Total Bhattas</div>
+              <div class="kpi-value" id="sa-total-bhattas">3</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="sa_total_bricks">Total Ready Bricks (All)</div>
+              <div class="kpi-value" id="sa-total-bricks">2,92,000</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="sa_total_due">Total Pending Due (All)</div>
+              <div class="kpi-value" id="sa-total-due">₹2,47,500</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="sa_total_users">Total Users</div>
               <div class="kpi-value" id="sa-total-users">3</div>
             </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Managers (Admin)</div>
-              <div class="kpi-value" id="sa-total-managers">1</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Viewers</div>
-              <div class="kpi-value" id="sa-total-viewers">1</div>
-            </div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <h3 style="font-size:15px; margin-bottom:14px;" data-i18n="sa_chart_title">📊 Ready Bricks by Bhatta (Aggregate)</h3>
+            <div id="sa-bhatta-chart" style="display:flex; flex-direction:column; gap:10px;"></div>
           </div>
           <div class="card">
             <div class="card-header">
-              <h3>👥 All Users &amp; Roles</h3>
+              <h3 data-i18n="sa_users_title">👥 All Users &amp; Roles</h3>
               <div style="display:flex; gap:8px;">
-                <button class="btn" onclick="addNewFactory()">+ Add Bhatta</button>
-                <button class="btn btn-primary" onclick="openUsersModal()">+ Manage Users</button>
+                <button class="btn" onclick="addNewFactory()" data-i18n="sa_add_bhatta">+ Add Bhatta</button>
+                <button class="btn btn-primary" onclick="openUsersModal()" data-i18n="sa_manage_users">+ Manage Users</button>
               </div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Email</th><th>Role</th><th>Assigned Bhatta</th><th>Action</th></tr></thead>
+                <thead><tr><th data-i18n="th_email">Email</th><th data-i18n="th_role">Role</th><th data-i18n="th_bhatta">Assigned Bhatta</th><th data-i18n="th_action">Action</th></tr></thead>
                 <tbody id="sa-users-body"></tbody>
               </table>
             </div>
           </div>
           <div class="card">
             <div class="card-header">
-              <h3>📜 Recent Activity (Audit Log)</h3>
+              <h3 data-i18n="sa_audit_title">📜 Recent Activity (Audit Log)</h3>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead>
+                <thead><tr><th data-i18n="th_time">Time</th><th data-i18n="th_user">User</th><th data-i18n="th_action">Action</th></tr></thead>
                 <tbody id="audit-log-body"></tbody>
               </table>
             </div>
@@ -629,11 +635,11 @@
             <table>
               <thead>
                 <tr>
-                  <th>Chamber / Round</th>
-                  <th>Bricks Loaded</th>
-                  <th>Coal Used</th>
-                  <th>Coal / 1,000 Bricks</th>
-                  <th>Status</th>
+                  <th data-i18n="th_chamber">Chamber / Round</th>
+                  <th data-i18n="th_bricks_loaded">Bricks Loaded</th>
+                  <th data-i18n="th_coal_used">Coal Used</th>
+                  <th data-i18n="th_coal_per_1k">Coal / 1,000 Bricks</th>
+                  <th data-i18n="th_status">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -689,7 +695,7 @@
                   <th data-i18n="th_total">Total</th>
                   <th data-i18n="th_paid">Paid</th>
                   <th data-i18n="th_balance">Balance</th>
-                  <th>Receipt</th>
+                  <th data-i18n="th_receipt">Receipt</th>
                 </tr>
               </thead>
               <tbody id="sales-body"></tbody>
@@ -705,10 +711,10 @@
             <table>
               <thead>
                 <tr>
-                  <th>Customer</th>
-                  <th>Total Billed</th>
-                  <th>Total Paid</th>
-                  <th>Balance Due</th>
+                  <th data-i18n="th_customer">Customer</th>
+                  <th data-i18n="th_total_billed">Total Billed</th>
+                  <th data-i18n="th_total_paid">Total Paid</th>
+                  <th data-i18n="th_balance_due">Balance Due</th>
                 </tr>
               </thead>
               <tbody id="ledger-body"></tbody>
@@ -751,7 +757,7 @@
   <!-- Add Bhatta Modal (Super Admin) -->
   <div class="modal-backdrop" id="factory-modal">
     <div class="modal" style="max-width:400px;">
-      <h3>🏭 Add New Bhatta</h3>
+      <h3 data-i18n="modal_add_bhatta">🏭 Add New Bhatta</h3>
       <div class="form-group">
         <label>Bhatta / Factory Name</label>
         <input type="text" id="new-factory-name" placeholder="e.g. Araria Bhatta" />
@@ -766,7 +772,7 @@
   <!-- Custom Confirm Modal -->
   <div class="modal-backdrop" id="confirm-modal" style="z-index:250;">
     <div class="modal" style="max-width:380px;">
-      <h3>Confirm Action</h3>
+      <h3 data-i18n="modal_confirm">Confirm Action</h3>
       <p id="confirm-msg" style="font-size:14px; color:var(--muted); margin-bottom:16px;"></p>
       <div class="modal-actions">
         <button class="btn" onclick="closeConfirmModal()">Cancel</button>
@@ -778,7 +784,7 @@
   <!-- Create New User Modal (Super Admin & Admin) -->
   <div class="modal-backdrop" id="users-modal">
     <div class="modal" style="max-width:440px;">
-      <h3>👥 Create New User</h3>
+      <h3 data-i18n="modal_create_user">👥 Create New User</h3>
       <div style="margin-bottom:14px;">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
           <input type="email" id="new-user-email" placeholder="Email" style="padding:7px 9px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
@@ -928,7 +934,35 @@
         menu_lang: 'Language',
         menu_theme: 'Theme',
         menu_reset: 'Reset Demo Data',
-        menu_admin: 'Role'
+        menu_logout: 'Logout',
+        menu_admin: 'Role',
+        sa_total_bhattas: 'Total Bhattas',
+        sa_total_bricks: 'Total Ready Bricks (All)',
+        sa_total_due: 'Total Pending Due (All)',
+        sa_chart_title: '📊 Ready Bricks by Bhatta (Aggregate)',
+        sa_total_users: 'Total Users',
+        sa_total_managers: 'Managers (Admin)',
+        sa_total_viewers: 'Viewers',
+        sa_users_title: '👥 All Users & Roles',
+        sa_add_bhatta: '+ Add Bhatta',
+        sa_manage_users: '+ Manage Users',
+        sa_audit_title: '📜 Recent Activity (Audit Log)',
+        th_email: 'Email',
+        th_bhatta: 'Assigned Bhatta',
+        th_action: 'Action',
+        th_time: 'Time',
+        th_user: 'User',
+        th_chamber: 'Chamber / Round',
+        th_bricks_loaded: 'Bricks Loaded',
+        th_coal_used: 'Coal Used',
+        th_coal_per_1k: 'Coal / 1,000 Bricks',
+        th_receipt: 'Receipt',
+        th_total_billed: 'Total Billed',
+        th_total_paid: 'Total Paid',
+        th_balance_due: 'Balance Due',
+        modal_add_bhatta: '🏭 Add New Bhatta',
+        modal_confirm: 'Confirm Action',
+        modal_create_user: '👥 Create New User'
       },
       hi: {
         nav_dashboard: 'डैशबोर्ड',
@@ -1012,7 +1046,35 @@
         menu_lang: 'भाषा',
         menu_theme: 'थीम',
         menu_reset: 'डेटा रीसेट करें',
-        menu_admin: 'भूमिका'
+        menu_logout: 'लॉगआउट',
+        menu_admin: 'भूमिका',
+        sa_total_bhattas: 'कुल भट्ठे',
+        sa_total_bricks: 'कुल तैयार ईंटें (सभी)',
+        sa_total_due: 'कुल बकाया (सभी)',
+        sa_chart_title: '📊 भट्ठे के अनुसार तैयार ईंटें',
+        sa_total_users: 'कुल उपयोगकर्ता',
+        sa_total_managers: 'मैनेजर (एडमिन)',
+        sa_total_viewers: 'व्यूअर (दर्शक)',
+        sa_users_title: '👥 सभी उपयोगकर्ता और भूमिकाएं',
+        sa_add_bhatta: '+ नया भट्ठा जोड़ें',
+        sa_manage_users: '+ उपयोगकर्ता जोड़ें',
+        sa_audit_title: '📜 हालिया गतिविधि (ऑडिट लॉग)',
+        th_email: 'ईमेल',
+        th_bhatta: 'नियत भट्ठा',
+        th_action: 'कार्रवाई',
+        th_time: 'समय',
+        th_user: 'उपयोगकर्ता',
+        th_chamber: 'चेंबर / राउंड',
+        th_bricks_loaded: 'भरी गई ईंटें',
+        th_coal_used: 'कोयला खपत',
+        th_coal_per_1k: 'कोयला / 1,000 ईंट',
+        th_receipt: 'रसीद',
+        th_total_billed: 'कुल बिल',
+        th_total_paid: 'कुल जमा',
+        th_balance_due: 'बकाया राशि',
+        modal_add_bhatta: '🏭 नया भट्ठा जोड़ें',
+        modal_confirm: 'पुष्टि करें',
+        modal_create_user: '👥 नया उपयोगकर्ता जोड़ें'
       }
     };
 
@@ -1434,11 +1496,37 @@
       const saBody = document.getElementById('sa-users-body');
       if (saBody) saBody.innerHTML = rowsHtml;
       const saTotal = document.getElementById('sa-total-users');
-      const saMgrs = document.getElementById('sa-total-managers');
-      const saViewers = document.getElementById('sa-total-viewers');
       if (saTotal) saTotal.textContent = usersList.length;
-      if (saMgrs) saMgrs.textContent = usersList.filter(u => u.role === 'admin').length;
-      if (saViewers) saViewers.textContent = usersList.filter(u => u.role === 'viewer').length;
+      const saBhattas = document.getElementById('sa-total-bhattas');
+      const saBricks = document.getElementById('sa-total-bricks');
+      const saDue = document.getElementById('sa-total-due');
+      const chartEl = document.getElementById('sa-bhatta-chart');
+      if (saBhattas && saBricks && saDue && chartEl) {
+        let totB = 0, totD = 0, maxB = 1;
+        factoriesList.forEach(f => {
+          const d = factoryData[f.id] || { ready: 0, due: 0 };
+          totB += d.ready; totD += d.due;
+          if (d.ready > maxB) maxB = d.ready;
+        });
+        saBhattas.textContent = factoriesList.length;
+        saBricks.textContent = totB.toLocaleString('en-IN');
+        saDue.textContent = '₹' + totD.toLocaleString('en-IN');
+        chartEl.innerHTML = factoriesList.map(f => {
+          const d = factoryData[f.id] || { ready: 0 };
+          const pct = Math.round((d.ready / maxB) * 100);
+          return `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                <strong>${f.name}</strong>
+                <span>${d.ready.toLocaleString('en-IN')} bricks</span>
+              </div>
+              <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:6px; height:10px; overflow:hidden;">
+                <div style="width:${pct}%; background:var(--brick); height:100%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function openModal(type) {
