@@ -40,6 +40,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     select { cursor: pointer; }
+    button:focus { outline: none; }
     input, select { background: var(--surface); color: var(--text); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -335,10 +336,10 @@
     }
     @media (max-width: 768px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 6px; }
+      .sidebar, body.sidebar-collapsed .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 6px; }
       .brand, .sidebar-footer { display: none; }
       .sidebar > div { width: 100%; padding: 0 0 8px !important; margin-bottom: 4px !important; }
-      .nav-btn { width: auto; white-space: nowrap; margin-bottom: 0; padding: 8px 12px; font-size: 13px; }
+      .nav-btn { width: auto; white-space: nowrap; margin-bottom: 0; padding: 8px 12px; font-size: 18px; }
       .topbar { padding: 12px 16px; }
       .content { padding: 14px; }
       .grid-2 { grid-template-columns: 1fr; }
@@ -415,7 +416,6 @@
     <header class="topbar">
       <h2 id="page-title">Dashboard Overview</h2>
       <div class="topbar-actions">
-        <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
         <span class="badge badge-brick" id="role-pill" style="padding:6px 10px;">🔒 Viewer</span>
         <div class="settings-wrap">
           <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" data-i18n-title="tip_settings" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️</button>
@@ -437,8 +437,8 @@
               <span data-i18n="menu_print">Print Register</span>
               <span>🖨️</span>
             </button>
-            <div class="settings-divider admin-only"></div>
-            <button class="settings-item admin-only" onclick="resetDemoData()" style="color: var(--red);">
+            <div class="settings-divider super-only"></div>
+            <button class="settings-item super-only" onclick="resetDemoData()" style="color: var(--red);">
               <span data-i18n="menu_reset">Reset Demo Data</span>
               <span>🔄</span>
             </button>
@@ -1187,6 +1187,14 @@
       document.getElementById('settings-menu').classList.toggle('open');
     }
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        const menu = document.getElementById('settings-menu');
+        if (menu) menu.classList.remove('open');
+      }
+    });
+
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('settings-menu');
       if (menu && !e.target.closest('.settings-wrap')) {
@@ -1240,9 +1248,7 @@
       applyLang();
     }
 
-    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {
-      day: '2-digit', month: 'short', year: 'numeric'
-    });
+
 
     const titles = {
       dashboard: 'Dashboard Overview',
