@@ -26,6 +26,17 @@
       --radius: 10px;
     }
 
+    body.dark {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --surface-alt: #26221e;
+      --border: #332e29;
+      --text: #f3efe9;
+      --muted: #a69c94;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    body.dark tr:hover td { background: #26221e; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -239,6 +250,41 @@
     }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
+    /* Settings Dropdown */
+    .settings-wrap { position: relative; }
+    .settings-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      min-width: 200px;
+      padding: 6px;
+      display: none;
+      z-index: 50;
+    }
+    .settings-menu.open { display: block; }
+    .settings-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .settings-item:hover { background: var(--surface-alt); }
+    .settings-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
     @media (max-width: 768px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 6px; }
@@ -257,23 +303,23 @@
       <div class="brand-icon">BW</div>
       <div class="brand-text">
         <h1>BrickWorks</h1>
-        <span>Kiln &amp; Inventory Register</span>
+        <span data-i18n="brand_subtitle">Kiln &amp; Inventory Register</span>
       </div>
     </div>
     <div style="padding: 0 6px 14px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
       <label for="factory-select" style="display:block; font-size:11px; color:#a69c94; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="factory_label">Active Factory</label>
-      <select id="factory-select" onchange="switchFactory(this.value)" style="width:100%; padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.15); background:#2c2622; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
+      <select id="factory-select" onchange="switchFactory(this.value)" title="Switch between your brick kiln units or view combined totals" style="width:100%; padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.15); background:#2c2622; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
         <option value="f1">🏭 Ramnagar Bhatta (Unit 1)</option>
         <option value="f2">🏭 Highway Kiln (Unit 2)</option>
         <option value="all">🌐 All Factories (Combined)</option>
       </select>
     </div>
-    <button class="nav-btn active" onclick="switchTab('dashboard', this)" data-i18n="nav_dashboard">📊 Dashboard</button>
-    <button class="nav-btn" onclick="switchTab('production', this)" data-i18n="nav_production">🧱 Production &amp; Kiln</button>
-    <button class="nav-btn" onclick="switchTab('supplies', this)" data-i18n="nav_supplies">🪨 Supplies &amp; Fuel</button>
-    <button class="nav-btn" onclick="switchTab('workers', this)" data-i18n="nav_workers">👷 Workers &amp; Pay</button>
-    <button class="nav-btn" onclick="switchTab('sales', this)" data-i18n="nav_sales">🚚 Sales &amp; Dispatch</button>
-    <button class="nav-btn" onclick="switchTab('expenses', this)" data-i18n="nav_expenses">💵 Expenses &amp; Cash</button>
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)" data-i18n="nav_dashboard" title="View stock summary, coal alerts, and today's activity">📊 Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('production', this)" data-i18n="nav_production" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)">🧱 Production &amp; Kiln</button>
+    <button class="nav-btn" onclick="switchTab('supplies', this)" data-i18n="nav_supplies" title="Track coal, clay, sand, and diesel stock levels">🪨 Supplies &amp; Fuel</button>
+    <button class="nav-btn" onclick="switchTab('workers', this)" data-i18n="nav_workers" title="Manage worker earnings, advances (Peshgi), and net pay">👷 Workers &amp; Pay</button>
+    <button class="nav-btn" onclick="switchTab('sales', this)" data-i18n="nav_sales" title="Record brick dispatches, vehicle numbers, and customer balances">🚚 Sales &amp; Dispatch</button>
+    <button class="nav-btn" onclick="switchTab('expenses', this)" data-i18n="nav_expenses" title="Log daily fuel, repair, and miscellaneous cash expenses">💵 Expenses &amp; Cash</button>
     <div class="sidebar-footer">
       Demo Mode • Saved Locally<br/>
       <button onclick="resetDemoData()" style="margin-top:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#d6cfc8; padding:4px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset Demo Data</button>
@@ -285,8 +331,26 @@
       <h2 id="page-title">Dashboard Overview</h2>
       <div class="topbar-actions">
         <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
-        <button class="btn" id="lang-toggle" onclick="toggleLang()">🌐 हिंदी</button>
-        <button class="btn btn-primary" onclick="openModal()" data-i18n="btn_quick_entry">+ Quick Entry</button>
+        <button class="btn btn-primary" onclick="openModal()" data-i18n="btn_quick_entry" title="Add a new production or sales entry (Admin only)">+ Quick Entry</button>
+        <button class="btn" id="admin-btn" onclick="toggleAdminMode()" title="Click to unlock Admin mode (PIN: 1234) to add entries, or lock back to Viewer"><span id="admin-badge">🔒 Viewer</span></button>
+        <div class="settings-wrap">
+          <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️ <span data-i18n="btn_settings">Options</span> ▾</button>
+          <div class="settings-menu" id="settings-menu">
+            <button class="settings-item" onclick="toggleLang()">
+              <span data-i18n="menu_lang">Language</span>
+              <strong id="lang-badge">हिंदी</strong>
+            </button>
+            <button class="settings-item" onclick="toggleTheme()">
+              <span data-i18n="menu_theme">Theme</span>
+              <strong id="theme-badge">🌙 Dark</strong>
+            </button>
+            <div class="settings-divider"></div>
+            <button class="settings-item admin-only" onclick="resetDemoData()" style="color: var(--red);">
+              <span data-i18n="menu_reset">Reset Demo Data</span>
+              <span>🔄</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -569,6 +633,7 @@
         title_sales: 'Sales & Dispatch',
         title_expenses: 'Expenses & Cashbook',
         lang_btn: '🌐 हिंदी',
+        brand_subtitle: 'Kiln & Inventory Register',
         factory_label: 'Active Factory',
         kpi_ready_sub: 'Awwal: 95k • Doyam: 47k',
         card_recent_dispatches: 'Recent Dispatches',
@@ -623,7 +688,12 @@
         lbl_qty: 'Quantity (Bricks)',
         lbl_amount: 'Amount (₹)',
         btn_cancel: 'Cancel',
-        btn_save: 'Save Entry'
+        btn_save: 'Save Entry',
+        btn_settings: 'Options',
+        menu_lang: 'Language',
+        menu_theme: 'Theme',
+        menu_reset: 'Reset Demo Data',
+        menu_admin: 'Role'
       },
       hi: {
         nav_dashboard: '📊 डैशबोर्ड',
@@ -647,6 +717,7 @@
         title_sales: 'बिक्री और डिस्पैच',
         title_expenses: 'दैनिक खर्च और रोकड़ बही',
         lang_btn: '🌐 English',
+        brand_subtitle: 'भट्ठा और स्टॉक रजिस्टर',
         factory_label: 'वर्तमान भट्ठा / फैक्ट्री',
         kpi_ready_sub: 'अव्वल: 95k • दोयम: 47k',
         card_recent_dispatches: 'हालिया डिस्पैच',
@@ -701,7 +772,12 @@
         lbl_qty: 'मात्रा (ईंटें)',
         lbl_amount: 'राशि (₹)',
         btn_cancel: 'रद्द करें',
-        btn_save: 'सेव करें'
+        btn_save: 'सेव करें',
+        btn_settings: 'विकल्प',
+        menu_lang: 'भाषा',
+        menu_theme: 'थीम',
+        menu_reset: 'डेटा रीसेट करें',
+        menu_admin: 'भूमिका'
       }
     };
 
@@ -719,6 +795,29 @@
       document.getElementById('kpi-due-amount').textContent = data.due;
     }
 
+    function toggleSettingsMenu(e) {
+      e.stopPropagation();
+      document.getElementById('settings-menu').classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('settings-menu');
+      if (menu && !e.target.closest('.settings-wrap')) {
+        menu.classList.remove('open');
+      }
+    });
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('bw_theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-badge').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('bw_theme') === 'dark') {
+      document.body.classList.add('dark');
+      document.getElementById('theme-badge').textContent = '☀️ Light';
+    }
+
     function toggleLang() {
       currentLang = currentLang === 'en' ? 'hi' : 'en';
       const dict = i18n[currentLang];
@@ -726,7 +825,7 @@
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('lang-toggle').textContent = dict.lang_btn;
+      document.getElementById('lang-badge').textContent = currentLang === 'en' ? 'हिंदी' : 'English';
       document.getElementById('page-title').textContent = dict['title_' + activeTab];
     }
 
@@ -821,7 +920,39 @@
       document.getElementById('page-title').textContent = i18n[currentLang]['title_' + tabId] || 'BrickWorks';
     }
 
+    let isAdmin = localStorage.getItem('bw_admin') === 'true';
+
+    function applyAdminUI() {
+      const entryBtns = document.querySelectorAll('.btn-primary, .admin-only');
+      entryBtns.forEach(btn => {
+        btn.style.display = isAdmin ? '' : 'none';
+      });
+      const badge = document.getElementById('admin-badge');
+      if (badge) badge.textContent = isAdmin ? '🔓 Admin' : '🔒 Viewer';
+    }
+
+    function toggleAdminMode() {
+      if (isAdmin) {
+        isAdmin = false;
+        localStorage.setItem('bw_admin', 'false');
+        applyAdminUI();
+      } else {
+        const pin = prompt('Enter Admin PIN (Demo PIN: 1234):');
+        if (pin === '1234') {
+          isAdmin = true;
+          localStorage.setItem('bw_admin', 'true');
+          applyAdminUI();
+        } else if (pin !== null) {
+          alert('Incorrect PIN');
+        }
+      }
+    }
+
     function openModal(type) {
+      if (!isAdmin) {
+        alert('Only Admins can add entries. Switch to Admin in Options (PIN: 1234).');
+        return;
+      }
       if (type === 'sales' || type === 'production') {
         document.getElementById('entry-type').value = type;
       }
@@ -860,6 +991,7 @@
       }
       saveToStorage();
       renderTables();
+    applyAdminUI();
       closeModal();
       document.getElementById('entry-name').value = '';
       document.getElementById('entry-qty').value = '';
@@ -867,6 +999,7 @@
     }
 
     renderTables();
+    applyAdminUI();
   </script>
 </body>
 </html>
