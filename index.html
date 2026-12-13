@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrickWorks Manager — Inventory &amp; Operations Demo</title>
+  <style>
+    :root {
+      --bg: #f6f4f1;
+      --surface: #ffffff;
+      --surface-alt: #faf8f6;
+      --border: #e4ded7;
+      --text: #1f1b18;
+      --muted: #6e655e;
+      --brick: #b93822;
+      --brick-dark: #922917;
+      --brick-soft: #fdf0ed;
+      --green: #1f7a4c;
+      --green-soft: #eaf7f0;
+      --amber: #b45309;
+      --amber-soft: #fef6e7;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(31, 27, 24, 0.06), 0 4px 12px rgba(31, 27, 24, 0.04);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #1f1b18;
+      color: #f6f4f1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 16px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--brick);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+    .brand-text h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-text span { font-size: 11px; color: #b5aba3; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border: none;
+      background: transparent;
+      color: #d6cfc8;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active { background: var(--brick); color: #fff; font-weight: 600; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 12px;
+      color: #a69c94;
+      padding-inline: 8px;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .topbar h2 { font-size: 20px; font-weight: 700; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--brick);
+      color: #fff;
+      border-color: var(--brick);
+    }
+    .btn-primary:hover { background: var(--brick-dark); }
+
+    .content {
+      padding: 24px 28px;
+      max-width: 1280px;
+      width: 100%;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-alt);
+    }
+    .card-header h3 { font-size: 15px; font-weight: 700; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; background: var(--surface-alt); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fcfbfa; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-brick { background: var(--brick-soft); color: var(--brick); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 6px; }
+      .brand, .sidebar-footer { display: none; }
+      .sidebar > div { width: 100%; padding: 0 0 8px !important; margin-bottom: 4px !important; }
+      .nav-btn { width: auto; white-space: nowrap; margin-bottom: 0; padding: 8px 12px; font-size: 13px; }
+      .topbar { padding: 12px 16px; }
+      .content { padding: 14px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">BW</div>
+      <div class="brand-text">
+        <h1>BrickWorks</h1>
+        <span>Kiln &amp; Inventory Register</span>
+      </div>
+    </div>
+    <div style="padding: 0 6px 14px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <label for="factory-select" style="display:block; font-size:11px; color:#a69c94; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="factory_label">Active Factory</label>
+      <select id="factory-select" onchange="switchFactory(this.value)" style="width:100%; padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.15); background:#2c2622; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
+        <option value="f1">🏭 Ramnagar Bhatta (Unit 1)</option>
+        <option value="f2">🏭 Highway Kiln (Unit 2)</option>
+        <option value="all">🌐 All Factories (Combined)</option>
+      </select>
+    </div>
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)" data-i18n="nav_dashboard">📊 Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('production', this)" data-i18n="nav_production">🧱 Production &amp; Kiln</button>
+    <button class="nav-btn" onclick="switchTab('supplies', this)" data-i18n="nav_supplies">🪨 Supplies &amp; Fuel</button>
+    <button class="nav-btn" onclick="switchTab('workers', this)" data-i18n="nav_workers">👷 Workers &amp; Pay</button>
+    <button class="nav-btn" onclick="switchTab('sales', this)" data-i18n="nav_sales">🚚 Sales &amp; Dispatch</button>
+    <button class="nav-btn" onclick="switchTab('expenses', this)" data-i18n="nav_expenses">💵 Expenses &amp; Cash</button>
+    <div class="sidebar-footer">
+      Demo Mode • Saved Locally<br/>
+      <button onclick="resetDemoData()" style="margin-top:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#d6cfc8; padding:4px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset Demo Data</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="page-title">Dashboard Overview</h2>
+      <div class="topbar-actions">
+        <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
+        <button class="btn" id="lang-toggle" onclick="toggleLang()">🌐 हिंदी</button>
+        <button class="btn btn-primary" onclick="openModal()" data-i18n="btn_quick_entry">+ Quick Entry</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_ready">Ready Bricks (In Stock)</div>
+            <div class="kpi-value" id="kpi-ready-bricks">1,42,000</div>
+            <div class="kpi-sub" data-i18n="kpi_ready_sub">Awwal: 95k • Doyam: 47k</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_green">Green Bricks (Drying)</div>
+            <div class="kpi-value" id="kpi-green-bricks">68,500</div>
+            <div class="kpi-sub">+12,000 molded today</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_coal">Coal / Fuel Stock</div>
+            <div class="kpi-value" id="kpi-coal-stock">18.5 Tons</div>
+            <div class="kpi-sub"><span class="badge badge-amber" data-i18n="badge_reorder">Reorder soon (~6 days left)</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpi_due">Pending Payments (Due)</div>
+            <div class="kpi-value" id="kpi-due-amount">₹1,24,500</div>
+            <div class="kpi-sub" data-i18n="kpi_due_sub">From 4 contractors</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="card_recent_dispatches">Recent Dispatches</h3>
+              <button class="btn" onclick="switchTab('sales', document.querySelectorAll('.nav-btn')[4])" data-i18n="btn_view_all">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="th_customer">Customer</th>
+                    <th data-i18n="th_bricks">Bricks</th>
+                    <th data-i18n="th_amount">Amount</th>
+                    <th data-i18n="th_status">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-sales-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="card_worker_output">Today's Worker Output</h3>
+              <button class="btn" onclick="switchTab('workers', document.querySelectorAll('.nav-btn')[3])" data-i18n="btn_payroll">Payroll</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="th_worker_team">Worker / Team</th>
+                    <th data-i18n="th_role">Role</th>
+                    <th data-i18n="th_output">Output</th>
+                    <th data-i18n="th_earned">Earned</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Ramesh &amp; Team (4)</td><td>Molding (Pathai)</td><td>6,500 bricks</td><td>₹4,550</td></tr>
+                  <tr><td>Suresh Kumar</td><td>Molding (Pathai)</td><td>2,200 bricks</td><td>₹1,540</td></tr>
+                  <tr><td>Vikram Singh</td><td>Kiln Fireman</td><td>12h Shift</td><td>₹650</td></tr>
+                  <tr><td>Mahesh &amp; Team (3)</td><td>Unloading (Nikasi)</td><td>8,000 bricks</td><td>₹3,200</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTION -->
+      <section id="tab-production" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_production">Daily Molding &amp; Kiln Register</h3>
+            <button class="btn btn-primary" onclick="openModal('production')" data-i18n="btn_log_prod">+ Log Production</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_date">Date</th>
+                  <th data-i18n="th_stage">Stage</th>
+                  <th data-i18n="th_worker_team">Team / Worker</th>
+                  <th data-i18n="th_qty">Quantity</th>
+                  <th data-i18n="th_rate">Rate / 1000</th>
+                  <th data-i18n="th_total">Total</th>
+                </tr>
+              </thead>
+              <tbody id="production-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPPLIES -->
+      <section id="tab-supplies" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_supplies">Raw Materials &amp; Fuel Stock</h3>
+            <button class="btn btn-primary" onclick="openModal('supplies')" data-i18n="btn_add_supply">+ Add Supply</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_material">Material</th>
+                  <th data-i18n="th_stock">Current Stock</th>
+                  <th data-i18n="th_last_purchase">Last Purchase</th>
+                  <th data-i18n="th_supplier">Supplier</th>
+                  <th data-i18n="th_status">Status</th>
+                </tr>
+              </thead>
+              <tbody id="supplies-body">
+                <tr><td>Steam Coal</td><td>18.5 Tons</td><td>₹1,85,000 (15T)</td><td>eastern Coal Traders</td><td><span class="badge badge-amber">Low Stock</span></td></tr>
+                <tr><td>Clay / Brick Earth</td><td>420 Trolleys</td><td>₹60,000 (100 Trolleys)</td><td>Local Excavation</td><td><span class="badge badge-green">Healthy</span></td></tr>
+                <tr><td>Fine Sand</td><td>35 Trolleys</td><td>₹24,000 (20 Trolleys)</td><td>Riverbed Supply</td><td><span class="badge badge-green">Healthy</span></td></tr>
+                <tr><td>Diesel (Tractor/Gen)</td><td>140 Liters</td><td>₹13,500 (150L)</td><td>Highway Pump</td><td><span class="badge badge-green">Healthy</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKERS -->
+      <section id="tab-workers" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_workers">Workers, Advances (Peshgi) &amp; Net Pay</h3>
+            <button class="btn btn-primary" onclick="openModal('workers')" data-i18n="btn_record_pay">+ Record Pay / Advance</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_worker_name">Worker Name</th>
+                  <th data-i18n="th_role">Role</th>
+                  <th data-i18n="th_week_earned">This Week Earned</th>
+                  <th data-i18n="th_advance">Advance Taken</th>
+                  <th data-i18n="th_net_pay">Net Payable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Ramesh &amp; Team</td><td>Molding (Pathai)</td><td>₹24,500</td><td>₹8,000</td><td><strong>₹16,500</strong></td></tr>
+                <tr><td>Suresh Kumar</td><td>Molding (Pathai)</td><td>₹9,800</td><td>₹3,000</td><td><strong>₹6,800</strong></td></tr>
+                <tr><td>Vikram Singh</td><td>Fireman (Jalai)</td><td>₹4,550</td><td>₹1,000</td><td><strong>₹3,550</strong></td></tr>
+                <tr><td>Mahesh &amp; Team</td><td>Unloading (Nikasi)</td><td>₹18,400</td><td>₹5,000</td><td><strong>₹13,400</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SALES -->
+      <section id="tab-sales" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_sales">Sales, Dispatch &amp; Customer Balances</h3>
+            <button class="btn btn-primary" onclick="openModal('sales')" data-i18n="btn_new_dispatch">+ New Dispatch</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_date">Date</th>
+                  <th data-i18n="th_customer_site">Customer / Site</th>
+                  <th data-i18n="th_grade_qty">Grade &amp; Qty</th>
+                  <th data-i18n="th_vehicle">Vehicle</th>
+                  <th data-i18n="th_total">Total</th>
+                  <th data-i18n="th_paid">Paid</th>
+                  <th data-i18n="th_balance">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="sales-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPENSES -->
+      <section id="tab-expenses" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_expenses">Daily Expenses &amp; Cashbook</h3>
+            <button class="btn btn-primary" onclick="openModal('expenses')" data-i18n="btn_add_expense">+ Add Expense</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_date">Date</th>
+                  <th data-i18n="th_category">Category</th>
+                  <th data-i18n="th_desc">Description</th>
+                  <th data-i18n="th_paid_by">Paid By</th>
+                  <th data-i18n="th_amount">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Today</td><td>Fuel</td><td>Diesel for Tractor #2</td><td>Cash</td><td>₹3,200</td></tr>
+                <tr><td>Today</td><td>Welfare</td><td>Tea &amp; snacks for kiln workers</td><td>Cash</td><td>₹450</td></tr>
+                <tr><td>Yesterday</td><td>Maintenance</td><td>Molding frame repairs (12 pcs)</td><td>UPI</td><td>₹1,800</td></tr>
+                <tr><td>Yesterday</td><td>Transport</td><td>Tractor tire puncture &amp; tube</td><td>Cash</td><td>₹1,150</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Quick Entry Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3 id="modal-title" data-i18n="modal_title">Quick Entry</h3>
+      <div class="form-group">
+        <label data-i18n="lbl_entry_type">Entry Type</label>
+        <select id="entry-type">
+          <option value="production" data-i18n="opt_prod">Production (Molding / Unloading)</option>
+          <option value="sales" data-i18n="opt_sales">Sales / Dispatch</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_brick_grade">Brick Grade</label>
+        <select id="entry-grade">
+          <option value="Awwal">Awwal (1st Class)</option>
+          <option value="Doyam">Doyam (2nd Class)</option>
+          <option value="Khanjar">Khanjar (Bats/Broken)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_name">Name / Customer / Team</label>
+        <input type="text" id="entry-name" placeholder="e.g. Ramesh &amp; Team or Patel Builders" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_qty">Quantity (Bricks)</label>
+        <input type="number" id="entry-qty" placeholder="e.g. 5000" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="lbl_amount">Amount (₹)</label>
+        <input type="number" id="entry-amount" placeholder="e.g. 35000" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal()" data-i18n="btn_cancel">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEntry()" data-i18n="btn_save">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'en';
+    let activeTab = 'dashboard';
+
+    const i18n = {
+      en: {
+        nav_dashboard: '📊 Dashboard',
+        nav_production: '🧱 Production & Kiln',
+        nav_supplies: '🪨 Supplies & Fuel',
+        nav_workers: '👷 Workers & Pay',
+        nav_sales: '🚚 Sales & Dispatch',
+        nav_expenses: '💵 Expenses & Cash',
+        today_label: 'Today:',
+        btn_quick_entry: '+ Quick Entry',
+        kpi_ready: 'Ready Bricks (In Stock)',
+        kpi_green: 'Green Bricks (Drying)',
+        kpi_coal: 'Coal / Fuel Stock',
+        badge_reorder: 'Reorder soon (~6 days left)',
+        kpi_due: 'Pending Payments (Due)',
+        kpi_due_sub: 'From 4 contractors',
+        title_dashboard: 'Dashboard Overview',
+        title_production: 'Production & Kiln Log',
+        title_supplies: 'Supplies & Raw Materials',
+        title_workers: 'Workers & Payroll',
+        title_sales: 'Sales & Dispatch',
+        title_expenses: 'Expenses & Cashbook',
+        lang_btn: '🌐 हिंदी',
+        factory_label: 'Active Factory',
+        kpi_ready_sub: 'Awwal: 95k • Doyam: 47k',
+        card_recent_dispatches: 'Recent Dispatches',
+        card_worker_output: "Today's Worker Output",
+        card_production: 'Daily Molding & Kiln Register',
+        card_supplies: 'Raw Materials & Fuel Stock',
+        card_workers: 'Workers, Advances (Peshgi) & Net Pay',
+        card_sales: 'Sales, Dispatch & Customer Balances',
+        card_expenses: 'Daily Expenses & Cashbook',
+        btn_view_all: 'View All',
+        btn_payroll: 'Payroll',
+        btn_log_prod: '+ Log Production',
+        btn_add_supply: '+ Add Supply',
+        btn_record_pay: '+ Record Pay / Advance',
+        btn_new_dispatch: '+ New Dispatch',
+        btn_add_expense: '+ Add Expense',
+        th_customer: 'Customer',
+        th_bricks: 'Bricks',
+        th_amount: 'Amount',
+        th_status: 'Status',
+        th_worker_team: 'Worker / Team',
+        th_role: 'Role',
+        th_output: 'Output',
+        th_earned: 'Earned',
+        th_date: 'Date',
+        th_stage: 'Stage',
+        th_qty: 'Quantity',
+        th_rate: 'Rate / 1000',
+        th_total: 'Total',
+        th_material: 'Material',
+        th_stock: 'Current Stock',
+        th_last_purchase: 'Last Purchase',
+        th_supplier: 'Supplier',
+        th_worker_name: 'Worker Name',
+        th_week_earned: 'This Week Earned',
+        th_advance: 'Advance Taken',
+        th_net_pay: 'Net Payable',
+        th_customer_site: 'Customer / Site',
+        th_grade_qty: 'Grade & Qty',
+        th_vehicle: 'Vehicle',
+        th_paid: 'Paid',
+        th_balance: 'Balance',
+        th_category: 'Category',
+        th_desc: 'Description',
+        th_paid_by: 'Paid By',
+        modal_title: 'Quick Entry',
+        lbl_entry_type: 'Entry Type',
+        opt_prod: 'Production (Molding / Unloading)',
+        opt_sales: 'Sales / Dispatch',
+        lbl_brick_grade: 'Brick Grade',
+        lbl_name: 'Name / Customer / Team',
+        lbl_qty: 'Quantity (Bricks)',
+        lbl_amount: 'Amount (₹)',
+        btn_cancel: 'Cancel',
+        btn_save: 'Save Entry'
+      },
+      hi: {
+        nav_dashboard: '📊 डैशबोर्ड',
+        nav_production: '🧱 उत्पादन और भट्ठा',
+        nav_supplies: '🪨 कच्चा माल और कोयला',
+        nav_workers: '👷 मज़दूर और भुगतान',
+        nav_sales: '🚚 बिक्री और डिस्पैच',
+        nav_expenses: '💵 खर्च और रोकड़',
+        today_label: 'आज:',
+        btn_quick_entry: '+ नई एंट्री',
+        kpi_ready: 'तैयार ईंटें (स्टॉक में)',
+        kpi_green: 'कच्ची ईंटें (सूख रही हैं)',
+        kpi_coal: 'कोयला / ईंधन स्टॉक',
+        badge_reorder: 'जल्द मंगवाएं (~6 दिन शेष)',
+        kpi_due: 'बकाया भुगतान',
+        kpi_due_sub: '4 ठेकेदारों से',
+        title_dashboard: 'डैशबोर्ड सारांश',
+        title_production: 'उत्पादन और भट्ठा रजिस्टर',
+        title_supplies: 'कच्चा माल और ईंधन',
+        title_workers: 'मज़दूर, पेशगी और वेतन',
+        title_sales: 'बिक्री और डिस्पैच',
+        title_expenses: 'दैनिक खर्च और रोकड़ बही',
+        lang_btn: '🌐 English',
+        factory_label: 'वर्तमान भट्ठा / फैक्ट्री',
+        kpi_ready_sub: 'अव्वल: 95k • दोयम: 47k',
+        card_recent_dispatches: 'हालिया डिस्पैच',
+        card_worker_output: 'आज का मज़दूर काम',
+        card_production: 'दैनिक पथाई और निकासी रजिस्टर',
+        card_supplies: 'कच्चा माल और ईंधन स्टॉक',
+        card_workers: 'मज़दूर, पेशगी और कुल वेतन',
+        card_sales: 'बिक्री, डिस्पैच और ग्राहक बकाया',
+        card_expenses: 'दैनिक खर्च और रोकड़ बही',
+        btn_view_all: 'सभी देखें',
+        btn_payroll: 'वेतन खाता',
+        btn_log_prod: '+ उत्पादन जोड़ें',
+        btn_add_supply: '+ माल जोड़ें',
+        btn_record_pay: '+ वेतन / पेशगी लिखें',
+        btn_new_dispatch: '+ नया डिस्पैच',
+        btn_add_expense: '+ खर्च जोड़ें',
+        th_customer: 'ग्राहक',
+        th_bricks: 'ईंटें',
+        th_amount: 'राशि',
+        th_status: 'स्थिति',
+        th_worker_team: 'मज़दूर / टोली',
+        th_role: 'काम',
+        th_output: 'उत्पादन',
+        th_earned: 'कमाई',
+        th_date: 'तारीख',
+        th_stage: 'चरण',
+        th_qty: 'मात्रा',
+        th_rate: 'दर / 1000',
+        th_total: 'कुल',
+        th_material: 'सामग्री',
+        th_stock: 'मौजूदा स्टॉक',
+        th_last_purchase: 'पिछली खरीद',
+        th_supplier: 'सप्लायर',
+        th_worker_name: 'मज़दूर का नाम',
+        th_week_earned: 'इस हफ्ते की कमाई',
+        th_advance: 'ली गई पेशगी',
+        th_net_pay: 'देय राशि',
+        th_customer_site: 'ग्राहक / साइट',
+        th_grade_qty: 'ग्रेड और मात्रा',
+        th_vehicle: 'गाड़ी नंबर',
+        th_paid: 'जमा',
+        th_balance: 'बकाया',
+        th_category: 'श्रेणी',
+        th_desc: 'विवरण',
+        th_paid_by: 'भुगतान माध्यम',
+        modal_title: 'नई एंट्री',
+        lbl_entry_type: 'एंट्री का प्रकार',
+        opt_prod: 'उत्पादन (पथाई / निकासी)',
+        opt_sales: 'बिक्री / डिस्पैच',
+        lbl_brick_grade: 'ईंट का ग्रेड',
+        lbl_name: 'नाम / ग्राहक / टोली',
+        lbl_qty: 'मात्रा (ईंटें)',
+        lbl_amount: 'राशि (₹)',
+        btn_cancel: 'रद्द करें',
+        btn_save: 'सेव करें'
+      }
+    };
+
+    const factoryData = {
+      f1: { ready: '1,42,000', green: '68,500', coal: '18.5 Tons', due: '₹1,24,500' },
+      f2: { ready: '86,000', green: '41,200', coal: '11.0 Tons', due: '₹78,000' },
+      all: { ready: '2,28,000', green: '1,09,700', coal: '29.5 Tons', due: '₹2,02,500' }
+    };
+
+    function switchFactory(factoryId) {
+      const data = factoryData[factoryId] || factoryData.f1;
+      document.getElementById('kpi-ready-bricks').textContent = data.ready;
+      document.getElementById('kpi-green-bricks').textContent = data.green;
+      document.getElementById('kpi-coal-stock').textContent = data.coal;
+      document.getElementById('kpi-due-amount').textContent = data.due;
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      const dict = i18n[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('lang-toggle').textContent = dict.lang_btn;
+      document.getElementById('page-title').textContent = dict['title_' + activeTab];
+    }
+
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+    const titles = {
+      dashboard: 'Dashboard Overview',
+      production: 'Production & Kiln Log',
+      supplies: 'Supplies & Raw Materials',
+      workers: 'Workers & Payroll',
+      sales: 'Sales & Dispatch',
+      expenses: 'Expenses & Cashbook'
+    };
+
+    const defaultProduction = [
+      { date: 'Today', stage: 'Molding (Pathai)', team: 'Ramesh & Team', qty: 6500, rate: '₹700', total: '₹4,550' },
+      { date: 'Today', stage: 'Unloading (Nikasi)', team: 'Mahesh & Team', qty: 8000, rate: '₹400', total: '₹3,200' },
+      { date: 'Yesterday', stage: 'Molding (Pathai)', team: 'Suresh Kumar', qty: 2400, rate: '₹700', total: '₹1,680' }
+    ];
+
+    const defaultSales = [
+      { date: 'Today', customer: 'Patel Builders', grade: 'Awwal • 10,000', vehicle: 'TR-04-1122', total: 75000, paid: 50000 },
+      { date: 'Today', customer: 'Sharma Hardware', grade: 'Doyam • 5,000', vehicle: 'TR-04-8891', total: 27500, paid: 27500 },
+      { date: 'Yesterday', customer: 'City Infra Co.', grade: 'Awwal • 15,000', vehicle: 'TK-09-4410', total: 112500, paid: 13000 }
+    ];
+
+    const productionData = JSON.parse(localStorage.getItem('bw_production')) || [...defaultProduction];
+    const salesData = JSON.parse(localStorage.getItem('bw_sales')) || [...defaultSales];
+
+    function saveToStorage() {
+      localStorage.setItem('bw_production', JSON.stringify(productionData));
+      localStorage.setItem('bw_sales', JSON.stringify(salesData));
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem('bw_production');
+      localStorage.removeItem('bw_sales');
+      location.reload();
+    }
+
+    function renderTables() {
+      const prodBody = document.getElementById('production-body');
+      prodBody.innerHTML = productionData.map(p => `
+        <tr>
+          <td>${p.date}</td>
+          <td><span class="badge badge-brick">${p.stage}</span></td>
+          <td>${p.team}</td>
+          <td>${p.qty.toLocaleString('en-IN')}</td>
+          <td>${p.rate}</td>
+          <td><strong>${p.total}</strong></td>
+        </tr>
+      `).join('');
+
+      const salesBody = document.getElementById('sales-body');
+      salesBody.innerHTML = salesData.map(s => {
+        const bal = s.total - s.paid;
+        return `
+          <tr>
+            <td>${s.date}</td>
+            <td><strong>${s.customer}</strong></td>
+            <td>${s.grade}</td>
+            <td>${s.vehicle}</td>
+            <td>₹${s.total.toLocaleString('en-IN')}</td>
+            <td>₹${s.paid.toLocaleString('en-IN')}</td>
+            <td>${bal > 0 ? `<span class="badge badge-red">₹${bal.toLocaleString('en-IN')} Due</span>` : `<span class="badge badge-green">Paid</span>`}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const dashSales = document.getElementById('dash-sales-body');
+      dashSales.innerHTML = salesData.slice(0, 3).map(s => {
+        const bal = s.total - s.paid;
+        return `
+          <tr>
+            <td>${s.customer}</td>
+            <td>${s.grade}</td>
+            <td>₹${s.total.toLocaleString('en-IN')}</td>
+            <td>${bal > 0 ? `<span class="badge badge-red">Due ₹${bal.toLocaleString('en-IN')}</span>` : `<span class="badge badge-green">Paid</span>`}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId, btn) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('page-title').textContent = i18n[currentLang]['title_' + tabId] || 'BrickWorks';
+    }
+
+    function openModal(type) {
+      if (type === 'sales' || type === 'production') {
+        document.getElementById('entry-type').value = type;
+      }
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function saveEntry() {
+      const type = document.getElementById('entry-type').value;
+      const name = document.getElementById('entry-name').value.trim() || 'Walk-in Entry';
+      const qty = parseInt(document.getElementById('entry-qty').value, 10) || 1000;
+      const amount = parseInt(document.getElementById('entry-amount').value, 10) || 0;
+
+      if (type === 'production') {
+        productionData.unshift({
+          date: 'Today',
+          stage: 'Molding (Pathai)',
+          team: name,
+          qty,
+          rate: '₹700',
+          total: '₹' + amount.toLocaleString('en-IN')
+        });
+      } else {
+        const grade = document.getElementById('entry-grade').value;
+        salesData.unshift({
+          date: 'Today',
+          customer: name,
+          grade: grade + ' • ' + qty.toLocaleString('en-IN'),
+          vehicle: 'TR-NEW',
+          total: amount,
+          paid: amount
+        });
+      }
+      saveToStorage();
+      renderTables();
+      closeModal();
+      document.getElementById('entry-name').value = '';
+      document.getElementById('entry-qty').value = '';
+      document.getElementById('entry-amount').value = '';
+    }
+
+    renderTables();
+  </script>
+</body>
+</html>
