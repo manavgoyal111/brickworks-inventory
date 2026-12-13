@@ -107,6 +107,14 @@
       color: #a69c94;
       padding-inline: 8px;
     }
+    body.sidebar-collapsed .sidebar { width: 68px; padding: 16px 8px; align-items: center; }
+    body.sidebar-collapsed .brand { justify-content: center; padding: 4px 0 16px; }
+    body.sidebar-collapsed .brand-icon,
+    body.sidebar-collapsed .brand-text,
+    body.sidebar-collapsed .factory-wrap,
+    body.sidebar-collapsed .sidebar-footer { display: none; }
+    body.sidebar-collapsed .nav-btn { justify-content: center; padding: 10px; }
+    body.sidebar-collapsed .nav-text { display: none; }
 
     /* Main */
     .main {
@@ -285,6 +293,11 @@
     .settings-item:hover { background: var(--surface-alt); }
     .settings-divider { height: 1px; background: var(--border); margin: 4px 0; }
 
+    @media print {
+      .sidebar, .topbar-actions, .btn, .admin-only { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
     @media (max-width: 768px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; gap: 6px; }
@@ -297,16 +310,19 @@
     }
   </style>
 </head>
-<body>
+<body class="sidebar-collapsed">
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">BW</div>
-      <div class="brand-text">
-        <h1>BrickWorks</h1>
-        <span data-i18n="brand_subtitle">Kiln &amp; Inventory Register</span>
+    <div class="brand" style="justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="brand-icon">BW</div>
+        <div class="brand-text">
+          <h1>BrickWorks</h1>
+          <span data-i18n="brand_subtitle">Kiln &amp; Inventory Register</span>
+        </div>
       </div>
+      <button onclick="toggleSidebar()" title="Collapse or expand sidebar" style="background:transparent; border:1px solid rgba(255,255,255,0.18); color:#fff; border-radius:6px; padding:4px 8px; cursor:pointer; font-size:14px;">☰</button>
     </div>
-    <div style="padding: 0 6px 14px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="factory-wrap" style="padding: 0 6px 14px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
       <label for="factory-select" style="display:block; font-size:11px; color:#a69c94; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.4px;" data-i18n="factory_label">Active Factory</label>
       <select id="factory-select" onchange="switchFactory(this.value)" title="Switch between your brick kiln units or view combined totals" style="width:100%; padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.15); background:#2c2622; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">
         <option value="f1">🏭 Ramnagar Bhatta (Unit 1)</option>
@@ -314,12 +330,12 @@
         <option value="all">🌐 All Factories (Combined)</option>
       </select>
     </div>
-    <button class="nav-btn active" onclick="switchTab('dashboard', this)" data-i18n="nav_dashboard" title="View stock summary, coal alerts, and today's activity">📊 Dashboard</button>
-    <button class="nav-btn" onclick="switchTab('production', this)" data-i18n="nav_production" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)">🧱 Production &amp; Kiln</button>
-    <button class="nav-btn" onclick="switchTab('supplies', this)" data-i18n="nav_supplies" title="Track coal, clay, sand, and diesel stock levels">🪨 Supplies &amp; Fuel</button>
-    <button class="nav-btn" onclick="switchTab('workers', this)" data-i18n="nav_workers" title="Manage worker earnings, advances (Peshgi), and net pay">👷 Workers &amp; Pay</button>
-    <button class="nav-btn" onclick="switchTab('sales', this)" data-i18n="nav_sales" title="Record brick dispatches, vehicle numbers, and customer balances">🚚 Sales &amp; Dispatch</button>
-    <button class="nav-btn" onclick="switchTab('expenses', this)" data-i18n="nav_expenses" title="Log daily fuel, repair, and miscellaneous cash expenses">💵 Expenses &amp; Cash</button>
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)" title="View stock summary, coal alerts, and today's activity"><span>📊</span> <span class="nav-text" data-i18n="nav_dashboard">Dashboard</span></button>
+    <button class="nav-btn" onclick="switchTab('production', this)" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)"><span>🧱</span> <span class="nav-text" data-i18n="nav_production">Production &amp; Kiln</span></button>
+    <button class="nav-btn" onclick="switchTab('supplies', this)" title="Track coal, clay, sand, and diesel stock levels"><span>🪨</span> <span class="nav-text" data-i18n="nav_supplies">Supplies &amp; Fuel</span></button>
+    <button class="nav-btn" onclick="switchTab('workers', this)" title="Manage worker earnings, advances (Peshgi), and net pay"><span>👷</span> <span class="nav-text" data-i18n="nav_workers">Workers &amp; Pay</span></button>
+    <button class="nav-btn" onclick="switchTab('sales', this)" title="Record brick dispatches, vehicle numbers, and customer balances"><span>🚚</span> <span class="nav-text" data-i18n="nav_sales">Sales &amp; Dispatch</span></button>
+    <button class="nav-btn" onclick="switchTab('expenses', this)" title="Log daily fuel, repair, and miscellaneous cash expenses"><span>💵</span> <span class="nav-text" data-i18n="nav_expenses">Expenses &amp; Cash</span></button>
     <div class="sidebar-footer">
       Demo Mode • Saved Locally<br/>
       <button onclick="resetDemoData()" style="margin-top:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#d6cfc8; padding:4px 8px; border-radius:5px; font-size:11px; cursor:pointer;">Reset Demo Data</button>
@@ -343,6 +359,15 @@
             <button class="settings-item" onclick="toggleTheme()">
               <span data-i18n="menu_theme">Theme</span>
               <strong id="theme-badge">🌙 Dark</strong>
+            </button>
+            <div class="settings-divider"></div>
+            <button class="settings-item" onclick="exportCSV()">
+              <span data-i18n="menu_export">Export CSV (Excel)</span>
+              <span>📥</span>
+            </button>
+            <button class="settings-item" onclick="window.print()">
+              <span data-i18n="menu_print">Print Register</span>
+              <span>🖨️</span>
             </button>
             <div class="settings-divider"></div>
             <button class="settings-item admin-only" onclick="resetDemoData()" style="color: var(--red);">
@@ -472,10 +497,34 @@
                 </tr>
               </thead>
               <tbody id="supplies-body">
-                <tr><td>Steam Coal</td><td>18.5 Tons</td><td>₹1,85,000 (15T)</td><td>eastern Coal Traders</td><td><span class="badge badge-amber">Low Stock</span></td></tr>
+                <tr><td>Steam Coal</td><td>18.5 Tons</td><td>₹1,85,000 (15T)</td><td>Eastern Coal Traders</td><td><span class="badge badge-amber">Low Stock</span></td></tr>
                 <tr><td>Clay / Brick Earth</td><td>420 Trolleys</td><td>₹60,000 (100 Trolleys)</td><td>Local Excavation</td><td><span class="badge badge-green">Healthy</span></td></tr>
                 <tr><td>Fine Sand</td><td>35 Trolleys</td><td>₹24,000 (20 Trolleys)</td><td>Riverbed Supply</td><td><span class="badge badge-green">Healthy</span></td></tr>
                 <tr><td>Diesel (Tractor/Gen)</td><td>140 Liters</td><td>₹13,500 (150L)</td><td>Highway Pump</td><td><span class="badge badge-green">Healthy</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_chamber_coal">Kiln Chamber Coal Tracker (Jalai)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Chamber / Round</th>
+                  <th>Bricks Loaded</th>
+                  <th>Coal Used</th>
+                  <th>Coal / 1,000 Bricks</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Chamber #14 (Current)</td><td>32,000</td><td>4.8 Tons</td><td>150 kg</td><td><span class="badge badge-amber">Firing</span></td></tr>
+                <tr><td>Chamber #13</td><td>30,000</td><td>4.35 Tons</td><td>145 kg</td><td><span class="badge badge-green">Completed</span></td></tr>
+                <tr><td>Chamber #12</td><td>31,500</td><td>4.72 Tons</td><td>150 kg</td><td><span class="badge badge-green">Completed</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -498,14 +547,10 @@
                   <th data-i18n="th_week_earned">This Week Earned</th>
                   <th data-i18n="th_advance">Advance Taken</th>
                   <th data-i18n="th_net_pay">Net Payable</th>
+                  <th class="admin-only">Action</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr><td>Ramesh &amp; Team</td><td>Molding (Pathai)</td><td>₹24,500</td><td>₹8,000</td><td><strong>₹16,500</strong></td></tr>
-                <tr><td>Suresh Kumar</td><td>Molding (Pathai)</td><td>₹9,800</td><td>₹3,000</td><td><strong>₹6,800</strong></td></tr>
-                <tr><td>Vikram Singh</td><td>Fireman (Jalai)</td><td>₹4,550</td><td>₹1,000</td><td><strong>₹3,550</strong></td></tr>
-                <tr><td>Mahesh &amp; Team</td><td>Unloading (Nikasi)</td><td>₹18,400</td><td>₹5,000</td><td><strong>₹13,400</strong></td></tr>
-              </tbody>
+              <tbody id="workers-body"></tbody>
             </table>
           </div>
         </div>
@@ -529,9 +574,29 @@
                   <th data-i18n="th_total">Total</th>
                   <th data-i18n="th_paid">Paid</th>
                   <th data-i18n="th_balance">Balance</th>
+                  <th>Receipt</th>
                 </tr>
               </thead>
               <tbody id="sales-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="card_customer_ledger">Customer Ledger (Udhaar Summary)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Total Billed</th>
+                  <th>Total Paid</th>
+                  <th>Balance Due</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-body"></tbody>
             </table>
           </div>
         </div>
@@ -612,12 +677,12 @@
 
     const i18n = {
       en: {
-        nav_dashboard: '📊 Dashboard',
-        nav_production: '🧱 Production & Kiln',
-        nav_supplies: '🪨 Supplies & Fuel',
-        nav_workers: '👷 Workers & Pay',
-        nav_sales: '🚚 Sales & Dispatch',
-        nav_expenses: '💵 Expenses & Cash',
+        nav_dashboard: 'Dashboard',
+        nav_production: 'Production & Kiln',
+        nav_supplies: 'Supplies & Fuel',
+        nav_workers: 'Workers & Pay',
+        nav_sales: 'Sales & Dispatch',
+        nav_expenses: 'Expenses & Cash',
         today_label: 'Today:',
         btn_quick_entry: '+ Quick Entry',
         kpi_ready: 'Ready Bricks (In Stock)',
@@ -696,12 +761,12 @@
         menu_admin: 'Role'
       },
       hi: {
-        nav_dashboard: '📊 डैशबोर्ड',
-        nav_production: '🧱 उत्पादन और भट्ठा',
-        nav_supplies: '🪨 कच्चा माल और कोयला',
-        nav_workers: '👷 मज़दूर और भुगतान',
-        nav_sales: '🚚 बिक्री और डिस्पैच',
-        nav_expenses: '💵 खर्च और रोकड़',
+        nav_dashboard: 'डैशबोर्ड',
+        nav_production: 'उत्पादन और भट्ठा',
+        nav_supplies: 'कच्चा माल और कोयला',
+        nav_workers: 'मज़दूर और भुगतान',
+        nav_sales: 'बिक्री और डिस्पैच',
+        nav_expenses: 'खर्च और रोकड़',
         today_label: 'आज:',
         btn_quick_entry: '+ नई एंट्री',
         kpi_ready: 'तैयार ईंटें (स्टॉक में)',
@@ -795,6 +860,26 @@
       document.getElementById('kpi-due-amount').textContent = data.due;
     }
 
+    function exportCSV() {
+      const panel = document.querySelector('.tab-panel.active');
+      const rows = Array.from(panel.querySelectorAll('table tr'));
+      if (!rows.length) return;
+      const csv = rows.map(r =>
+        Array.from(r.querySelectorAll('th, td'))
+          .map(c => '"' + c.innerText.replace(/"/g, '""') + '"')
+          .join(',')
+      ).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `brickworks-${activeTab}-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+
     function toggleSettingsMenu(e) {
       e.stopPropagation();
       document.getElementById('settings-menu').classList.toggle('open');
@@ -854,18 +939,45 @@
       { date: 'Yesterday', customer: 'City Infra Co.', grade: 'Awwal • 15,000', vehicle: 'TK-09-4410', total: 112500, paid: 13000 }
     ];
 
+    const defaultWorkers = [
+      { name: 'Ramesh & Team', role: 'Molding (Pathai)', earned: 24500, advance: 8000 },
+      { name: 'Suresh Kumar', role: 'Molding (Pathai)', earned: 9800, advance: 3000 },
+      { name: 'Vikram Singh', role: 'Fireman (Jalai)', earned: 4550, advance: 1000 },
+      { name: 'Mahesh & Team', role: 'Unloading (Nikasi)', earned: 18400, advance: 5000 }
+    ];
+
     const productionData = JSON.parse(localStorage.getItem('bw_production')) || [...defaultProduction];
     const salesData = JSON.parse(localStorage.getItem('bw_sales')) || [...defaultSales];
+    const workersData = JSON.parse(localStorage.getItem('bw_workers')) || [...defaultWorkers];
 
     function saveToStorage() {
       localStorage.setItem('bw_production', JSON.stringify(productionData));
       localStorage.setItem('bw_sales', JSON.stringify(salesData));
+      localStorage.setItem('bw_workers', JSON.stringify(workersData));
     }
 
     function resetDemoData() {
       localStorage.removeItem('bw_production');
       localStorage.removeItem('bw_sales');
+      localStorage.removeItem('bw_workers');
       location.reload();
+    }
+
+    function giveAdvance(idx) {
+      if (!isAdmin) return;
+      const amt = parseInt(prompt(`Give Advance (Peshgi) to ${workersData[idx].name} (₹):`), 10);
+      if (amt > 0) {
+        workersData[idx].advance += amt;
+        saveToStorage();
+        renderTables();
+      }
+    }
+
+    function sendWhatsAppReceipt(idx) {
+      const s = salesData[idx];
+      const bal = s.total - s.paid;
+      const msg = `*BrickWorks Receipt*\nCustomer: ${s.customer}\nBricks: ${s.grade}\nVehicle: ${s.vehicle}\nTotal: ₹${s.total.toLocaleString('en-IN')}\nPaid: ₹${s.paid.toLocaleString('en-IN')}\nBalance Due: ₹${bal.toLocaleString('en-IN')}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
     function renderTables() {
@@ -882,7 +994,7 @@
       `).join('');
 
       const salesBody = document.getElementById('sales-body');
-      salesBody.innerHTML = salesData.map(s => {
+      salesBody.innerHTML = salesData.map((s, idx) => {
         const bal = s.total - s.paid;
         return `
           <tr>
@@ -893,9 +1005,43 @@
             <td>₹${s.total.toLocaleString('en-IN')}</td>
             <td>₹${s.paid.toLocaleString('en-IN')}</td>
             <td>${bal > 0 ? `<span class="badge badge-red">₹${bal.toLocaleString('en-IN')} Due</span>` : `<span class="badge badge-green">Paid</span>`}</td>
+            <td><button class="btn" style="padding:4px 8px; font-size:12px;" onclick="sendWhatsAppReceipt(${idx})" title="Send receipt on WhatsApp">📲 WhatsApp</button></td>
           </tr>
         `;
       }).join('');
+
+      const ledgerMap = {};
+      salesData.forEach(s => {
+        if (!ledgerMap[s.customer]) ledgerMap[s.customer] = { total: 0, paid: 0 };
+        ledgerMap[s.customer].total += s.total;
+        ledgerMap[s.customer].paid += s.paid;
+      });
+      document.getElementById('ledger-body').innerHTML = Object.entries(ledgerMap).map(([cust, v]) => {
+        const bal = v.total - v.paid;
+        return `
+          <tr>
+            <td><strong>${cust}</strong></td>
+            <td>₹${v.total.toLocaleString('en-IN')}</td>
+            <td>₹${v.paid.toLocaleString('en-IN')}</td>
+            <td>${bal > 0 ? `<span class="badge badge-red">₹${bal.toLocaleString('en-IN')} Due</span>` : `<span class="badge badge-green">Settled</span>`}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('workers-body').innerHTML = workersData.map((w, idx) => {
+        const net = w.earned - w.advance;
+        return `
+          <tr>
+            <td><strong>${w.name}</strong></td>
+            <td>${w.role}</td>
+            <td>₹${w.earned.toLocaleString('en-IN')}</td>
+            <td>₹${w.advance.toLocaleString('en-IN')}</td>
+            <td><strong>₹${net.toLocaleString('en-IN')}</strong></td>
+            <td class="admin-only"><button class="btn" style="padding:4px 8px; font-size:12px;" onclick="giveAdvance(${idx})">+ Peshgi</button></td>
+          </tr>
+        `;
+      }).join('');
+      if (typeof applyAdminUI === 'function') applyAdminUI();
 
       const dashSales = document.getElementById('dash-sales-body');
       dashSales.innerHTML = salesData.slice(0, 3).map(s => {
