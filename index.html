@@ -355,11 +355,11 @@
         </div>
       </div>
       <div class="form-group">
-        <label>Email</label>
+        <label data-i18n="th_email">Email</label>
         <input type="email" id="login-email" placeholder="e.g. superadmin@brickworks.com" />
       </div>
       <div class="form-group">
-        <label>Password</label>
+        <label data-i18n="lbl_password">Password</label>
         <div style="position:relative;">
           <input type="password" id="login-pass" placeholder="Enter password" style="padding-right:38px;" />
           <button type="button" id="toggle-pass-btn" onclick="togglePassVisibility()" title="Show / Hide password" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; border:none; cursor:pointer; color:var(--muted); display:grid; place-items:center; padding:2px;">
@@ -398,12 +398,15 @@
         <option value="all">🌐 All Factories (Combined)</option>
       </select>
     </div>
-    <button class="nav-btn active" onclick="switchTab('dashboard', this)" title="View stock summary, coal alerts, and today's activity"><span>📊</span> <span class="nav-text" data-i18n="nav_dashboard">Dashboard</span></button>
-    <button class="nav-btn factory-only" onclick="switchTab('production', this)" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)"><span>🧱</span> <span class="nav-text" data-i18n="nav_production">Production &amp; Kiln</span></button>
-    <button class="nav-btn factory-only" onclick="switchTab('supplies', this)" title="Track coal, clay, sand, and diesel stock levels"><span>🪨</span> <span class="nav-text" data-i18n="nav_supplies">Supplies &amp; Fuel</span></button>
-    <button class="nav-btn factory-only" onclick="switchTab('workers', this)" title="Manage worker earnings, advances (Peshgi), and net pay"><span>👷</span> <span class="nav-text" data-i18n="nav_workers">Workers &amp; Pay</span></button>
-    <button class="nav-btn factory-only" onclick="switchTab('sales', this)" title="Record brick dispatches, vehicle numbers, and customer balances"><span>🚚</span> <span class="nav-text" data-i18n="nav_sales">Sales &amp; Dispatch</span></button>
-    <button class="nav-btn factory-only" onclick="switchTab('expenses', this)" title="Log daily fuel, repair, and miscellaneous cash expenses"><span>💵</span> <span class="nav-text" data-i18n="nav_expenses">Expenses &amp; Cash</span></button>
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)" data-i18n-title="tip_dashboard" title="View stock summary, coal alerts, and today's activity"><span>📊</span> <span class="nav-text" data-i18n="nav_dashboard">Dashboard</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('production', this)" data-i18n-title="tip_production" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)"><span>🧱</span> <span class="nav-text" data-i18n="nav_production">Production &amp; Kiln</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('supplies', this)" data-i18n-title="tip_supplies" title="Track coal, clay, sand, and diesel stock levels"><span>🪨</span> <span class="nav-text" data-i18n="nav_supplies">Supplies &amp; Fuel</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('workers', this)" data-i18n-title="tip_workers" title="Manage worker earnings, advances (Peshgi), and net pay"><span>👷</span> <span class="nav-text" data-i18n="nav_workers">Workers &amp; Pay</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('sales', this)" data-i18n-title="tip_sales" title="Record brick dispatches, vehicle numbers, and customer balances"><span>🚚</span> <span class="nav-text" data-i18n="nav_sales">Sales &amp; Dispatch</span></button>
+    <button class="nav-btn factory-only" onclick="switchTab('expenses', this)" data-i18n-title="tip_expenses" title="Log daily fuel, repair, and miscellaneous cash expenses"><span>💵</span> <span class="nav-text" data-i18n="nav_expenses">Expenses &amp; Cash</span></button>
+    <button class="nav-btn super-only" onclick="switchTab('sa-bhattas', this)" data-i18n-title="tip_sa_bhattas" title="View aggregate stock across all Bhattas and add new Bhattas"><span>🏭</span> <span class="nav-text" data-i18n="nav_sa_bhattas">Bhattas</span></button>
+    <button class="nav-btn super-only" onclick="switchTab('sa-users', this)" data-i18n-title="tip_sa_users" title="Manage users and assign Manager or Viewer roles"><span>👥</span> <span class="nav-text" data-i18n="nav_sa_users">Users &amp; Roles</span></button>
+    <button class="nav-btn super-only" onclick="switchTab('sa-audit', this)" data-i18n-title="tip_sa_audit" title="View recent activity and audit log"><span>📜</span> <span class="nav-text" data-i18n="nav_sa_audit">Audit Log</span></button>
   </aside>
 
   <main class="main">
@@ -411,18 +414,18 @@
       <h2 id="page-title">Dashboard Overview</h2>
       <div class="topbar-actions">
         <span style="font-size: 13px; color: var(--muted);"><span data-i18n="today_label">Today:</span> <strong id="today-date"></strong></span>
-        <button class="btn btn-primary factory-only" onclick="openModal()" data-i18n="btn_quick_entry" title="Add a new production or sales entry (Manager only)">+ Quick Entry</button>
+        <button class="btn btn-primary factory-only" onclick="openModal()" data-i18n="btn_quick_entry" data-i18n-title="tip_quick_entry" title="Add a new production or sales entry (Manager only)">+ Quick Entry</button>
         <span class="badge badge-brick" id="role-pill" style="padding:6px 10px;">🔒 Viewer</span>
         <div class="settings-wrap">
-          <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️</button>
+          <button class="btn" id="settings-btn" onclick="toggleSettingsMenu(event)" data-i18n-title="tip_settings" title="Change language (English/Hindi), switch Dark/Light theme, or reset demo data">⚙️</button>
           <div class="settings-menu" id="settings-menu">
             <button class="settings-item" onclick="toggleLang()">
               <span data-i18n="menu_lang">Language</span>
-              <strong id="lang-badge">हिंदी</strong>
+              <strong id="lang-badge">English</strong>
             </button>
             <button class="settings-item" onclick="toggleTheme()">
               <span data-i18n="menu_theme">Theme</span>
-              <strong id="theme-badge">🌙 Dark</strong>
+              <strong id="theme-badge">☀️ Light</strong>
             </button>
             <div class="settings-divider factory-only"></div>
             <button class="settings-item factory-only" onclick="exportCSV()">
@@ -468,36 +471,6 @@
             <div class="kpi-card">
               <div class="kpi-label" data-i18n="sa_total_users">Total Users</div>
               <div class="kpi-value" id="sa-total-users">3</div>
-            </div>
-          </div>
-          <div class="card" style="padding:18px;">
-            <h3 style="font-size:15px; margin-bottom:14px;" data-i18n="sa_chart_title">📊 Ready Bricks by Bhatta (Aggregate)</h3>
-            <div id="sa-bhatta-chart" style="display:flex; flex-direction:column; gap:10px;"></div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3 data-i18n="sa_users_title">👥 All Users &amp; Roles</h3>
-              <div style="display:flex; gap:8px;">
-                <button class="btn" onclick="addNewFactory()" data-i18n="sa_add_bhatta">+ Add Bhatta</button>
-                <button class="btn btn-primary" onclick="openUsersModal()" data-i18n="sa_manage_users">+ Manage Users</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th data-i18n="th_email">Email</th><th data-i18n="th_role">Role</th><th data-i18n="th_bhatta">Assigned Bhatta</th><th data-i18n="th_action">Action</th></tr></thead>
-                <tbody id="sa-users-body"></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-header">
-              <h3 data-i18n="sa_audit_title">📜 Recent Activity (Audit Log)</h3>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th data-i18n="th_time">Time</th><th data-i18n="th_user">User</th><th data-i18n="th_action">Action</th></tr></thead>
-                <tbody id="audit-log-body"></tbody>
-              </table>
             </div>
           </div>
         </div>
@@ -571,6 +544,48 @@
             </div>
           </div>
         </div>
+        </div>
+      </section>
+
+      <!-- SUPER ADMIN: BHATTAS -->
+      <section id="tab-sa-bhattas" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="sa_chart_title">Ready Bricks by Bhatta</h3>
+            <button class="btn btn-primary" onclick="addNewFactory()" data-i18n="sa_add_bhatta">+ Add Bhatta</button>
+          </div>
+          <div id="sa-bhatta-chart" style="display:flex; flex-direction:column; gap:10px; padding:18px;"></div>
+        </div>
+      </section>
+
+      <!-- SUPER ADMIN: USERS & ROLES -->
+      <section id="tab-sa-users" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="sa_users_title">Registered Accounts</h3>
+            <button class="btn btn-primary" onclick="openUsersModal()" data-i18n="sa_manage_users">+ Manage Users</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th data-i18n="th_email">Email</th><th data-i18n="th_role">Role</th><th data-i18n="th_bhatta">Assigned Bhatta</th><th data-i18n="th_action">Action</th></tr></thead>
+              <tbody id="sa-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPER ADMIN: AUDIT LOG -->
+      <section id="tab-sa-audit" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="sa_audit_title">System Activity</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th data-i18n="th_time">Time</th><th data-i18n="th_user">User</th><th data-i18n="th_action">Action</th></tr></thead>
+              <tbody id="audit-log-body"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -668,7 +683,7 @@
                   <th data-i18n="th_week_earned">This Week Earned</th>
                   <th data-i18n="th_advance">Advance Taken</th>
                   <th data-i18n="th_net_pay">Net Payable</th>
-                  <th class="admin-only">Action</th>
+                  <th class="admin-only" data-i18n="th_action">Action</th>
                 </tr>
               </thead>
               <tbody id="workers-body"></tbody>
@@ -759,7 +774,7 @@
     <div class="modal" style="max-width:400px;">
       <h3 data-i18n="modal_add_bhatta">🏭 Add New Bhatta</h3>
       <div class="form-group">
-        <label>Bhatta / Factory Name</label>
+        <label data-i18n="lbl_bhatta_name">Bhatta / Factory Name</label>
         <input type="text" id="new-factory-name" placeholder="e.g. Araria Bhatta" />
       </div>
       <div class="modal-actions">
@@ -859,6 +874,9 @@
         nav_workers: 'Workers & Pay',
         nav_sales: 'Sales & Dispatch',
         nav_expenses: 'Expenses & Cash',
+        nav_sa_bhattas: 'Bhattas',
+        nav_sa_users: 'Users & Roles',
+        nav_sa_audit: 'Audit Log',
         today_label: 'Today:',
         btn_quick_entry: '+ Quick Entry',
         kpi_ready: 'Ready Bricks (In Stock)',
@@ -873,6 +891,9 @@
         title_workers: 'Workers & Payroll',
         title_sales: 'Sales & Dispatch',
         title_expenses: 'Expenses & Cashbook',
+        'title_sa-bhattas': 'Bhattas (Aggregate)',
+        'title_sa-users': 'Users & Roles',
+        'title_sa-audit': 'Recent Activity (Audit Log)',
         lang_btn: '🌐 हिंदी',
         brand_subtitle: 'Kiln & Inventory Register',
         factory_label: 'Active Factory',
@@ -962,7 +983,20 @@
         th_balance_due: 'Balance Due',
         modal_add_bhatta: '🏭 Add New Bhatta',
         modal_confirm: 'Confirm Action',
-        modal_create_user: '👥 Create New User'
+        modal_create_user: '👥 Create New User',
+        lbl_password: 'Password',
+        lbl_bhatta_name: 'Bhatta / Factory Name',
+        tip_dashboard: "View stock summary, coal alerts, and today's activity",
+        tip_production: 'Log daily brick molding (Pathai) and kiln unloading (Nikasi)',
+        tip_supplies: 'Track coal, clay, sand, and diesel stock levels',
+        tip_workers: 'Manage worker earnings, advances (Peshgi), and net pay',
+        tip_sales: 'Record brick dispatches, vehicle numbers, and customer balances',
+        tip_expenses: 'Log daily fuel, repair, and miscellaneous cash expenses',
+        tip_sa_bhattas: 'View aggregate stock across all Bhattas and add new Bhattas',
+        tip_sa_users: 'Manage users and assign Manager or Viewer roles',
+        tip_sa_audit: 'View recent activity and audit log',
+        tip_quick_entry: 'Add a new production or sales entry (Manager only)',
+        tip_settings: 'Change language, switch Dark/Light theme, or logout'
       },
       hi: {
         nav_dashboard: 'डैशबोर्ड',
@@ -971,6 +1005,9 @@
         nav_workers: 'मज़दूर और भुगतान',
         nav_sales: 'बिक्री और डिस्पैच',
         nav_expenses: 'खर्च और रोकड़',
+        nav_sa_bhattas: 'भट्ठे (कुल)',
+        nav_sa_users: 'उपयोगकर्ता और भूमिकाएं',
+        nav_sa_audit: 'ऑडिट लॉग',
         today_label: 'आज:',
         btn_quick_entry: '+ नई एंट्री',
         kpi_ready: 'तैयार ईंटें (स्टॉक में)',
@@ -985,6 +1022,9 @@
         title_workers: 'मज़दूर, पेशगी और वेतन',
         title_sales: 'बिक्री और डिस्पैच',
         title_expenses: 'दैनिक खर्च और रोकड़ बही',
+        'title_sa-bhattas': 'भट्ठे (कुल स्टॉक)',
+        'title_sa-users': 'उपयोगकर्ता और भूमिकाएं',
+        'title_sa-audit': 'हालिया गतिविधि (ऑडिट लॉग)',
         lang_btn: '🌐 English',
         brand_subtitle: 'भट्ठा और स्टॉक रजिस्टर',
         factory_label: 'वर्तमान भट्ठा / फैक्ट्री',
@@ -1074,7 +1114,20 @@
         th_balance_due: 'बकाया राशि',
         modal_add_bhatta: '🏭 नया भट्ठा जोड़ें',
         modal_confirm: 'पुष्टि करें',
-        modal_create_user: '👥 नया उपयोगकर्ता जोड़ें'
+        modal_create_user: '👥 नया उपयोगकर्ता जोड़ें',
+        lbl_password: 'पासवर्ड',
+        lbl_bhatta_name: 'भट्ठा / फैक्ट्री का नाम',
+        tip_dashboard: 'स्टॉक सारांश, कोयला अलर्ट और आज की गतिविधि देखें',
+        tip_production: 'दैनिक ईंट पथाई और निकासी दर्ज करें',
+        tip_supplies: 'कोयला, मिट्टी, रेत और डीजल स्टॉक देखें',
+        tip_workers: 'मज़दूरों की कमाई, पेशगी और वेतन प्रबंधित करें',
+        tip_sales: 'ईंट डिस्पैच, गाड़ी नंबर और ग्राहक बकाया दर्ज करें',
+        tip_expenses: 'दैनिक ईंधन, मरम्मत और नकद खर्च लिखें',
+        tip_sa_bhattas: 'सभी भट्ठों का कुल स्टॉक देखें और नया भट्ठा जोड़ें',
+        tip_sa_users: 'उपयोगकर्ता जोड़ें और मैनेजर या व्यूअर भूमिका दें',
+        tip_sa_audit: 'हालिया गतिविधि और ऑडिट लॉग देखें',
+        tip_quick_entry: 'नई उत्पादन या बिक्री एंट्री जोड़ें (केवल मैनेजर)',
+        tip_settings: 'भाषा बदलें, डार्क/लाइट थीम चुनें या लॉगआउट करें'
       }
     };
 
@@ -1136,23 +1189,37 @@
     function toggleTheme() {
       const isDark = document.body.classList.toggle('dark');
       localStorage.setItem('bw_theme', isDark ? 'dark' : 'light');
-      document.getElementById('theme-badge').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      document.getElementById('theme-badge').textContent = isDark ? '🌙 Dark' : '☀️ Light';
     }
 
     if (localStorage.getItem('bw_theme') === 'dark') {
       document.body.classList.add('dark');
-      document.getElementById('theme-badge').textContent = '☀️ Light';
+      document.getElementById('theme-badge').textContent = '🌙 Dark';
     }
 
     function toggleLang() {
       currentLang = currentLang === 'en' ? 'hi' : 'en';
+      localStorage.setItem('bw_lang', currentLang);
+      applyLang();
+    }
+
+    function applyLang() {
       const dict = i18n[currentLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('lang-badge').textContent = currentLang === 'en' ? 'हिंदी' : 'English';
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (dict[key]) el.setAttribute('title', dict[key]);
+      });
+      document.getElementById('lang-badge').textContent = currentLang === 'en' ? 'English' : 'हिंदी';
       document.getElementById('page-title').textContent = dict['title_' + activeTab];
+    }
+
+    if (localStorage.getItem('bw_lang') === 'hi') {
+      currentLang = 'hi';
+      applyLang();
     }
 
     document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {
