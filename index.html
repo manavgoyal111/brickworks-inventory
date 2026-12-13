@@ -151,6 +151,7 @@
       transition: all 0.15s;
     }
     .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
       background: var(--brick);
       color: #fff;
@@ -356,19 +357,19 @@
       </div>
       <div class="form-group">
         <label data-i18n="th_email">Email</label>
-        <input type="email" id="login-email" placeholder="e.g. superadmin@brickworks.com" />
+        <input type="email" id="login-email" oninput="updateLoginBtn()" placeholder="e.g. superadmin@brickworks.com" />
       </div>
       <div class="form-group">
         <label data-i18n="lbl_password">Password</label>
         <div style="position:relative;">
-          <input type="password" id="login-pass" placeholder="Enter password" style="padding-right:38px;" />
+          <input type="password" id="login-pass" oninput="updateLoginBtn()" placeholder="Enter password" style="padding-right:38px;" />
           <button type="button" id="toggle-pass-btn" onclick="togglePassVisibility()" title="Show / Hide password" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; border:none; cursor:pointer; color:var(--muted); display:grid; place-items:center; padding:2px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </div>
       <div id="login-error" style="color:var(--red); font-size:12.5px; margin-bottom:10px; display:none;">Invalid email or password</div>
-      <button class="btn btn-primary" style="width:100%; padding:10px;" onclick="handleLogin()">Sign In</button>
+      <button class="btn btn-primary" id="login-submit-btn" style="width:100%; padding:10px;" onclick="handleLogin()" disabled>Sign In</button>
       <div class="demo-accounts">
         <strong>Demo Quick Fill:</strong>
         <div class="demo-pills">
@@ -427,16 +428,16 @@
               <span data-i18n="menu_theme">Theme</span>
               <strong id="theme-badge">☀️ Light</strong>
             </button>
-            <div class="settings-divider factory-only"></div>
-            <button class="settings-item factory-only" onclick="exportCSV()">
+            <div class="settings-divider admin-only factory-only"></div>
+            <button class="settings-item admin-only factory-only" onclick="exportCSV()">
               <span data-i18n="menu_export">Export CSV (Excel)</span>
               <span>📥</span>
             </button>
-            <button class="settings-item factory-only" onclick="window.print()">
+            <button class="settings-item admin-only factory-only" onclick="window.print()">
               <span data-i18n="menu_print">Print Register</span>
               <span>🖨️</span>
             </button>
-            <div class="settings-divider"></div>
+            <div class="settings-divider admin-only"></div>
             <button class="settings-item admin-only" onclick="resetDemoData()" style="color: var(--red);">
               <span data-i18n="menu_reset">Reset Demo Data</span>
               <span>🔄</span>
@@ -672,7 +673,10 @@
         <div class="card">
           <div class="card-header">
             <h3 data-i18n="card_workers">Workers, Advances (Peshgi) &amp; Net Pay</h3>
-            <button class="btn btn-primary" onclick="openModal('workers')" data-i18n="btn_record_pay">+ Record Pay / Advance</button>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="search-workers" oninput="renderTables()" placeholder="Search worker..." style="padding:6px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;" />
+              <button class="btn btn-primary" onclick="openModal('workers')" data-i18n="btn_record_pay">+ Record Pay / Advance</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -697,7 +701,10 @@
         <div class="card">
           <div class="card-header">
             <h3 data-i18n="card_sales">Sales, Dispatch &amp; Customer Balances</h3>
-            <button class="btn btn-primary" onclick="openModal('sales')" data-i18n="btn_new_dispatch">+ New Dispatch</button>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="search-sales" oninput="renderTables()" placeholder="Search customer..." style="padding:6px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px;" />
+              <button class="btn btn-primary" onclick="openModal('sales')" data-i18n="btn_new_dispatch">+ New Dispatch</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -756,12 +763,7 @@
                   <th data-i18n="th_amount">Amount</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr><td>Today</td><td>Fuel</td><td>Diesel for Tractor #2</td><td>Cash</td><td>₹3,200</td></tr>
-                <tr><td>Today</td><td>Welfare</td><td>Tea &amp; snacks for kiln workers</td><td>Cash</td><td>₹450</td></tr>
-                <tr><td>Yesterday</td><td>Maintenance</td><td>Molding frame repairs (12 pcs)</td><td>UPI</td><td>₹1,800</td></tr>
-                <tr><td>Yesterday</td><td>Transport</td><td>Tractor tire puncture &amp; tube</td><td>Cash</td><td>₹1,150</td></tr>
-              </tbody>
+              <tbody id="expenses-body"></tbody>
             </table>
           </div>
         </div>
@@ -830,12 +832,14 @@
       <h3 id="modal-title" data-i18n="modal_title">Quick Entry</h3>
       <div class="form-group">
         <label data-i18n="lbl_entry_type">Entry Type</label>
-        <select id="entry-type">
+        <select id="entry-type" onchange="toggleEntryFields()">
           <option value="production" data-i18n="opt_prod">Production (Molding / Unloading)</option>
           <option value="sales" data-i18n="opt_sales">Sales / Dispatch</option>
+          <option value="supplies">Supplies / Fuel</option>
+          <option value="expenses">Daily Expense</option>
         </select>
       </div>
-      <div class="form-group">
+      <div class="form-group" id="group-grade">
         <label data-i18n="lbl_brick_grade">Brick Grade</label>
         <select id="entry-grade">
           <option value="Awwal">Awwal (1st Class)</option>
@@ -844,16 +848,20 @@
         </select>
       </div>
       <div class="form-group">
-        <label data-i18n="lbl_name">Name / Customer / Team</label>
-        <input type="text" id="entry-name" placeholder="e.g. Ramesh &amp; Team or Patel Builders" />
+        <label data-i18n="lbl_name">Name / Customer / Item</label>
+        <input type="text" id="entry-name" placeholder="e.g. Ramesh &amp; Team, Patel Builders, or Diesel" />
       </div>
-      <div class="form-group">
-        <label data-i18n="lbl_qty">Quantity (Bricks)</label>
+      <div class="form-group" id="group-qty">
+        <label data-i18n="lbl_qty">Quantity (Bricks / Units)</label>
         <input type="number" id="entry-qty" placeholder="e.g. 5000" />
       </div>
       <div class="form-group">
-        <label data-i18n="lbl_amount">Amount (₹)</label>
+        <label data-i18n="lbl_amount">Total Amount (₹)</label>
         <input type="number" id="entry-amount" placeholder="e.g. 35000" />
+      </div>
+      <div class="form-group" id="group-paid" style="display:none;">
+        <label>Paid Amount (₹) — leave blank if full paid</label>
+        <input type="number" id="entry-paid" placeholder="e.g. 20000" />
       </div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModal()" data-i18n="btn_cancel">Cancel</button>
@@ -1254,20 +1262,29 @@
       { name: 'Mahesh & Team', role: 'Unloading (Nikasi)', earned: 18400, advance: 5000 }
     ];
 
+    const defaultExpenses = [
+      { date: 'Today', cat: 'Fuel', desc: 'Diesel for Tractor #2', by: 'Cash', amount: 3200 },
+      { date: 'Today', cat: 'Welfare', desc: 'Tea & snacks for kiln workers', by: 'Cash', amount: 450 },
+      { date: 'Yesterday', cat: 'Maintenance', desc: 'Molding frame repairs (12 pcs)', by: 'UPI', amount: 1800 }
+    ];
+
     const productionData = JSON.parse(localStorage.getItem('bw_production')) || [...defaultProduction];
     const salesData = JSON.parse(localStorage.getItem('bw_sales')) || [...defaultSales];
     const workersData = JSON.parse(localStorage.getItem('bw_workers')) || [...defaultWorkers];
+    const expensesData = JSON.parse(localStorage.getItem('bw_expenses')) || [...defaultExpenses];
 
     function saveToStorage() {
       localStorage.setItem('bw_production', JSON.stringify(productionData));
       localStorage.setItem('bw_sales', JSON.stringify(salesData));
       localStorage.setItem('bw_workers', JSON.stringify(workersData));
+      localStorage.setItem('bw_expenses', JSON.stringify(expensesData));
     }
 
     function resetDemoData() {
       localStorage.removeItem('bw_production');
       localStorage.removeItem('bw_sales');
       localStorage.removeItem('bw_workers');
+      localStorage.removeItem('bw_expenses');
       localStorage.removeItem('bw_users');
       localStorage.removeItem('bw_factories');
       localStorage.removeItem('bw_audit');
@@ -1305,8 +1322,10 @@
         </tr>
       `).join('');
 
+      const salesQuery = (document.getElementById('search-sales')?.value || '').trim().toLowerCase();
       const salesBody = document.getElementById('sales-body');
       salesBody.innerHTML = salesData.map((s, idx) => {
+        if (salesQuery && !s.customer.toLowerCase().includes(salesQuery) && !s.vehicle.toLowerCase().includes(salesQuery)) return '';
         const bal = s.total - s.paid;
         return `
           <tr>
@@ -1340,7 +1359,9 @@
         `;
       }).join('');
 
+      const workerQuery = (document.getElementById('search-workers')?.value || '').trim().toLowerCase();
       document.getElementById('workers-body').innerHTML = workersData.map((w, idx) => {
+        if (workerQuery && !w.name.toLowerCase().includes(workerQuery) && !w.role.toLowerCase().includes(workerQuery)) return '';
         const net = w.earned - w.advance;
         return `
           <tr>
@@ -1353,6 +1374,12 @@
           </tr>
         `;
       }).join('');
+      const expBody = document.getElementById('expenses-body');
+      if (expBody) {
+        expBody.innerHTML = expensesData.map(e => `
+          <tr><td>${e.date}</td><td>${e.cat}</td><td>${e.desc}</td><td>${e.by}</td><td><strong>₹${e.amount.toLocaleString('en-IN')}</strong></td></tr>
+        `).join('');
+      }
       if (typeof applyAdminUI === 'function') applyAdminUI();
 
       const dashSales = document.getElementById('dash-sales-body');
@@ -1397,9 +1424,16 @@
         : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     }
 
+    function updateLoginBtn() {
+      const e = document.getElementById('login-email').value.trim();
+      const p = document.getElementById('login-pass').value;
+      document.getElementById('login-submit-btn').disabled = !(e && p);
+    }
+
     function fillLogin(email, pass) {
       document.getElementById('login-email').value = email;
       document.getElementById('login-pass').value = pass;
+      updateLoginBtn();
     }
 
     function handleLogin() {
@@ -1413,6 +1447,7 @@
       document.getElementById('login-error').style.display = 'none';
       currentUser = user;
       localStorage.setItem('bw_current_user', JSON.stringify(user));
+      switchTab('dashboard', document.querySelector('.nav-btn'));
       applyAuthUI();
     }
 
@@ -1596,14 +1631,22 @@
       }
     }
 
+    function toggleEntryFields() {
+      const t = document.getElementById('entry-type').value;
+      document.getElementById('group-grade').style.display = (t === 'production' || t === 'sales') ? '' : 'none';
+      document.getElementById('group-qty').style.display = t === 'expenses' ? 'none' : '';
+      document.getElementById('group-paid').style.display = t === 'sales' ? '' : 'none';
+    }
+
     function openModal(type) {
       if (!isAdmin) {
-        alert('Only Admins can add entries. Switch to Admin in Options (PIN: 1234).');
+        alert('Only Managers can add entries.');
         return;
       }
-      if (type === 'sales' || type === 'production') {
+      if (['sales', 'production', 'supplies', 'expenses'].includes(type)) {
         document.getElementById('entry-type').value = type;
       }
+      toggleEntryFields();
       document.getElementById('modal').classList.add('open');
     }
 
@@ -1626,45 +1669,34 @@
           rate: '₹700',
           total: '₹' + amount.toLocaleString('en-IN')
         });
-      } else {
+      } else if (type === 'sales') {
         const grade = document.getElementById('entry-grade').value;
+        const paidVal = parseInt(document.getElementById('entry-paid').value, 10);
+        const paid = isNaN(paidVal) ? amount : paidVal;
         salesData.unshift({
           date: 'Today',
           customer: name,
           grade: grade + ' • ' + qty.toLocaleString('en-IN'),
           vehicle: 'TR-NEW',
           total: amount,
-          paid: amount
+          paid
         });
+      } else if (type === 'expenses') {
+        expensesData.unshift({ date: 'Today', cat: 'General', desc: name, by: 'Cash', amount });
+      } else if (type === 'supplies') {
+        const supBody = document.getElementById('supplies-body');
+        if (supBody) {
+          supBody.insertAdjacentHTML('afterbegin', `<tr><td>${name}</td><td>${qty} Units</td><td>₹${amount.toLocaleString('en-IN')}</td><td>Local Supplier</td><td><span class="badge badge-green">Added</span></td></tr>`);
+        }
       }
       saveToStorage();
-      const auditLog = JSON.parse(localStorage.getItem('bw_audit')) || [
-      { time: 'Today, 10:15 AM', user: 'sashi@brickworks.com', action: 'Logged 6,500 bricks molding (Ramesh & Team)' },
-      { time: 'Today, 11:30 AM', user: 'sashi@brickworks.com', action: 'Dispatched 10,000 Awwal bricks to Patel Builders' }
-    ];
-
-    function logAudit(action) {
-      const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-      const user = currentUser ? currentUser.email : 'system';
-      auditLog.unshift({ time: 'Today, ' + time, user, action });
-      localStorage.setItem('bw_audit', JSON.stringify(auditLog.slice(0, 30)));
-      renderAuditLog();
-    }
-
-    function renderAuditLog() {
-      const el = document.getElementById('audit-log-body');
-      if (!el) return;
-      el.innerHTML = auditLog.map(a => `<tr><td>${a.time}</td><td>${a.user}</td><td>${a.action}</td></tr>`).join('');
-    }
-
-    renderTables();
-    renderFactorySelects();
-    renderAuditLog();
-    applyAdminUI();
+      logAudit(type === 'production' ? `Logged ${qty} bricks (${name})` : `Added ${type}: ${name}`);
+      renderTables();
       closeModal();
       document.getElementById('entry-name').value = '';
       document.getElementById('entry-qty').value = '';
       document.getElementById('entry-amount').value = '';
+      document.getElementById('entry-paid').value = '';
     }
 
     const auditLog = JSON.parse(localStorage.getItem('bw_audit')) || [
