@@ -400,6 +400,7 @@
         <option value="f2">🏭 Highway Kiln (Unit 2)</option>
         <option value="all">🌐 All Factories (Combined)</option>
       </select>
+      <div id="factory-static-name" style="display:none; padding:8px 10px; border-radius:7px; background:#2c2622; color:#fff; font-size:13px; font-weight:600;"></div>
     </div>
     <button class="nav-btn active" onclick="switchTab('dashboard', this)" data-i18n-title="tip_dashboard" title="View stock summary, coal alerts, and today's activity"><span>📊</span> <span class="nav-text" data-i18n="nav_dashboard">Dashboard</span></button>
     <button class="nav-btn factory-only" onclick="switchTab('production', this)" data-i18n-title="tip_production" title="Log daily brick molding (Pathai) and kiln unloading (Nikasi)"><span>🧱</span> <span class="nav-text" data-i18n="nav_production">Production &amp; Kiln</span></button>
@@ -1542,11 +1543,17 @@
         if (isSuper) renderUsersTable();
       }
       const fSelect = document.getElementById('factory-select');
+      const fStatic = document.getElementById('factory-static-name');
       if (fSelect && currentUser) {
         const allowed = currentUser.factories || (currentUser.factory === 'all' ? factoriesList.map(f => f.id) : [currentUser.factory || 'f1']);
         const opts = factoriesList.filter(f => allowed.includes(f.id)).map(f => `<option value="${f.id}">🏭 ${f.name}</option>`).join('');
         fSelect.innerHTML = opts + (allowed.length > 1 ? '<option value="all">🌐 All Managed Factories</option>' : '');
-        fSelect.disabled = allowed.length <= 1;
+        const single = allowed.length <= 1;
+        fSelect.style.display = single ? 'none' : 'block';
+        if (fStatic) {
+          fStatic.style.display = single ? 'block' : 'none';
+          fStatic.textContent = '🏭 ' + (factoryNames[allowed[0]] || 'Forbesganj Bhatta');
+        }
         const initialF = allowed.length > 1 ? 'all' : allowed[0];
         fSelect.value = initialF;
         switchFactory(initialF);
