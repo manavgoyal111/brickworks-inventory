@@ -561,12 +561,12 @@
 
       <!-- SUPER ADMIN: USERS & ROLES -->
       <section id="tab-sa-users" class="tab-panel">
-        <div class="card">
+        <div class="card" style="overflow:visible;">
           <div class="card-header">
             <h3 data-i18n="sa_users_title">Registered Accounts</h3>
             <button class="btn btn-primary" onclick="openUsersModal()" data-i18n="sa_manage_users">+ Manage Users</button>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap" style="overflow:visible;">
             <table>
               <thead><tr><th data-i18n="th_email">Email</th><th data-i18n="th_role">Role</th><th data-i18n="th_bhatta">Assigned Bhatta</th><th data-i18n="th_action">Action</th></tr></thead>
               <tbody id="sa-users-body"></tbody>
@@ -1200,6 +1200,9 @@
       if (menu && !e.target.closest('.settings-wrap')) {
         menu.classList.remove('open');
       }
+      document.querySelectorAll('.bhatta-dd-menu').forEach(m => {
+        m.style.display = 'none';
+      });
     });
 
     function toggleTheme() {
@@ -1424,9 +1427,9 @@
     }
 
     const defaultUsers = [
-      { email: 'manav@brickworks.com', pass: 'super123', role: 'superadmin', factory: 'all' },
-      { email: 'sashi@brickworks.com', pass: 'manager123', role: 'admin', factory: 'f1' },
-      { email: 'user@brickworks.com', pass: 'viewer123', role: 'viewer', factory: 'f1' }
+      { email: 'manav@brickworks.com', pass: 'super123', role: 'superadmin', factories: ['f1', 'f2', 'f3'] },
+      { email: 'sashi@brickworks.com', pass: 'manager123', role: 'admin', factories: ['f1', 'f2', 'f3'] },
+      { email: 'user@brickworks.com', pass: 'viewer123', role: 'viewer', factories: ['f1'] }
     ];
     const usersList = JSON.parse(localStorage.getItem('bw_users')) || [...defaultUsers];
     let currentUser = JSON.parse(localStorage.getItem('bw_current_user')) || null;
@@ -1508,10 +1511,14 @@
         if (isSuper) renderUsersTable();
       }
       const fSelect = document.getElementById('factory-select');
-      if (fSelect && currentUser.factory) {
-        fSelect.value = currentUser.factory;
-        fSelect.disabled = currentUser.factory !== 'all';
-        switchFactory(currentUser.factory);
+      if (fSelect && currentUser) {
+        const allowed = currentUser.factories || (currentUser.factory === 'all' ? factoriesList.map(f => f.id) : [currentUser.factory || 'f1']);
+        const opts = factoriesList.filter(f => allowed.includes(f.id)).map(f => `<option value="${f.id}">🏭 ${f.name}</option>`).join('');
+        fSelect.innerHTML = opts + (allowed.length > 1 ? '<option value="all">🌐 All Managed Factories</option>' : '');
+        fSelect.disabled = allowed.length <= 1;
+        const initialF = allowed.length > 1 ? 'all' : allowed[0];
+        fSelect.value = initialF;
+        switchFactory(initialF);
       }
       updatePageMeta();
     }
@@ -1537,7 +1544,7 @@
         alert('A user with this email already exists.');
         return;
       }
-      usersList.push({ email, pass, role, factory });
+      usersList.push({ email, pass, role, factories: [factory] });
       localStorage.setItem('bw_users', JSON.stringify(usersList));
       logAudit(`Created user ${email} (${role})`);
       document.getElementById('new-user-email').value = '';
@@ -1606,16 +1613,60 @@
       document.getElementById('factory-modal').classList.remove('open');
     }
 
+    function toggleBhattaDropdown(idx, e) {
+      e.stopPropagation();
+      document.querySelectorAll('.bhatta-dd-menu').forEach((m, i) => {
+        if (i !== idx) m.style.display = 'none';
+      });
+      const menu = document.getElementById('bhatta-dd-' + idx);
+      if (menu) menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function applyUserFactories(idx) {
+      if (!currentUser || currentUser.role !== 'superadmin') return;
+      const checkboxes = document.querySelectorAll(`#bhatta-dd-${idx} input[type="checkbox"]`);
+      const selected = Array.from(checkboxes).filter(c => c.checked).map(c => c.value);
+      if (!selected.length) {
+        alert('Select at least one Bhatta.');
+        return;
+      }
+      const names = selected.map(id => factoryNames[id] || id).join(', ');
+      showConfirm(`Assign ${usersList[idx].email} to: ${names}?`, () => {
+        usersList[idx].factories = selected;
+        localStorage.setItem('bw_users', JSON.stringify(usersList));
+        logAudit(`Assigned ${usersList[idx].email} to ${names}`);
+        renderUsersTable();
+      });
+    }
+
     function renderUsersTable() {
       const isSuper = currentUser && currentUser.role === 'superadmin';
-      const rowsHtml = usersList.map((u, idx) => `
+      const rowsHtml = usersList.map((u, idx) => {
+        const userF = u.factories || (u.factory === 'all' ? factoriesList.map(f => f.id) : [u.factory || 'f1']);
+        const label = userF.length === factoriesList.length ? 'All Bhattas' : userF.map(id => factoryNames[id] || id).join(', ');
+        const checks = factoriesList.map(f => `
+          <label style="display:flex; align-items:center; gap:6px; padding:4px 6px; font-size:12.5px; cursor:pointer;">
+            <input type="checkbox" value="${f.id}" ${userF.includes(f.id) ? 'checked' : ''} /> ${f.name}
+          </label>
+        `).join('');
+        const bhattaCell = u.role === 'superadmin' || !isSuper
+          ? label
+          : `<div style="position:relative; display:inline-block;">
+               <button class="btn" style="padding:4px 8px; font-size:12px;" onclick="toggleBhattaDropdown(${idx}, event)">${label} ▾</button>
+               <div id="bhatta-dd-${idx}" class="bhatta-dd-menu" onclick="event.stopPropagation()" style="display:none; position:absolute; left:0; top:100%; z-index:60; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px; min-width:190px; box-shadow:0 8px 20px rgba(0,0,0,0.15);">
+                 ${checks}
+                 <button class="btn btn-primary" style="width:100%; margin-top:6px; padding:4px 8px; font-size:12px;" onclick="applyUserFactories(${idx})">Save</button>
+               </div>
+             </div>`;
+        return `
         <tr>
           <td>${u.email}</td>
           <td><strong>${u.role === 'superadmin' ? '👑 Super Admin' : (u.role === 'admin' ? '🔓 Manager' : '🔒 Viewer')}</strong></td>
-          <td>${factoryNames[u.factory] || 'Ramnagar Bhatta'}</td>
+          <td>${bhattaCell}</td>
           <td>${u.role === 'superadmin' || !isSuper ? '—' : `<button class="btn" style="padding:4px 8px; font-size:12px;" onclick="toggleUserRole(${idx})">${u.role === 'admin' ? 'Make Viewer' : 'Make Manager'}</button>`}</td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
       const saBody = document.getElementById('sa-users-body');
       if (saBody) saBody.innerHTML = rowsHtml;
       const saTotal = document.getElementById('sa-total-users');
