@@ -40,7 +40,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     select { cursor: pointer; }
-    button:focus { outline: none; }
+    *:focus { outline: none; }
     input, select { background: var(--surface); color: var(--text); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -535,12 +535,7 @@
                     <th data-i18n="th_earned">Earned</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr><td>Ramesh &amp; Team (4)</td><td>Molding (Pathai)</td><td>6,500 bricks</td><td>₹4,550</td></tr>
-                  <tr><td>Suresh Kumar</td><td>Molding (Pathai)</td><td>2,200 bricks</td><td>₹1,540</td></tr>
-                  <tr><td>Vikram Singh</td><td>Kiln Fireman</td><td>12h Shift</td><td>₹650</td></tr>
-                  <tr><td>Mahesh &amp; Team (3)</td><td>Unloading (Nikasi)</td><td>8,000 bricks</td><td>₹3,200</td></tr>
-                </tbody>
+                <tbody id="dash-workers-body"></tbody>
               </table>
             </div>
           </div>
@@ -564,7 +559,7 @@
         <div class="card" style="overflow:visible;">
           <div class="card-header">
             <h3 data-i18n="sa_users_title">Registered Accounts</h3>
-            <button class="btn btn-primary" onclick="openUsersModal()" data-i18n="sa_manage_users">+ Manage Users</button>
+            <button class="btn btn-primary" onclick="openUsersModal()" data-i18n="sa_manage_users">+ Create New User</button>
           </div>
           <div class="table-wrap" style="overflow:visible;">
             <table>
@@ -633,12 +628,7 @@
                   <th data-i18n="th_status">Status</th>
                 </tr>
               </thead>
-              <tbody id="supplies-body">
-                <tr><td>Steam Coal</td><td>18.5 Tons</td><td>₹1,85,000 (15T)</td><td>Eastern Coal Traders</td><td><span class="badge badge-amber">Low Stock</span></td></tr>
-                <tr><td>Clay / Brick Earth</td><td>420 Trolleys</td><td>₹60,000 (100 Trolleys)</td><td>Local Excavation</td><td><span class="badge badge-green">Healthy</span></td></tr>
-                <tr><td>Fine Sand</td><td>35 Trolleys</td><td>₹24,000 (20 Trolleys)</td><td>Riverbed Supply</td><td><span class="badge badge-green">Healthy</span></td></tr>
-                <tr><td>Diesel (Tractor/Gen)</td><td>140 Liters</td><td>₹13,500 (150L)</td><td>Highway Pump</td><td><span class="badge badge-green">Healthy</span></td></tr>
-              </tbody>
+              <tbody id="supplies-body"></tbody>
             </table>
           </div>
         </div>
@@ -658,11 +648,7 @@
                   <th data-i18n="th_status">Status</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr><td>Chamber #14 (Current)</td><td>32,000</td><td>4.8 Tons</td><td>150 kg</td><td><span class="badge badge-amber">Firing</span></td></tr>
-                <tr><td>Chamber #13</td><td>30,000</td><td>4.35 Tons</td><td>145 kg</td><td><span class="badge badge-green">Completed</span></td></tr>
-                <tr><td>Chamber #12</td><td>31,500</td><td>4.72 Tons</td><td>150 kg</td><td><span class="badge badge-green">Completed</span></td></tr>
-              </tbody>
+              <tbody id="chambers-body"></tbody>
             </table>
           </div>
         </div>
@@ -974,7 +960,7 @@
         sa_total_viewers: 'Viewers',
         sa_users_title: '👥 All Users & Roles',
         sa_add_bhatta: '+ Add Bhatta',
-        sa_manage_users: '+ Manage Users',
+        sa_manage_users: '+ Create New User',
         sa_audit_title: '📜 Recent Activity (Audit Log)',
         th_email: 'Email',
         th_bhatta: 'Assigned Bhatta',
@@ -1145,7 +1131,10 @@
       f3: { ready: 64000, green: 32000, coal: 9.5, due: 45000 }
     };
 
+    let currentFactory = 'f1';
+
     function switchFactory(factoryId) {
+      currentFactory = factoryId;
       let ready = 0, green = 0, coal = 0, due = 0;
       if (factoryId === 'all') {
         factoriesList.forEach(f => {
@@ -1160,6 +1149,7 @@
       document.getElementById('kpi-green-bricks').textContent = green.toLocaleString('en-IN');
       document.getElementById('kpi-coal-stock').textContent = coal.toFixed(1) + ' Tons';
       document.getElementById('kpi-due-amount').textContent = '₹' + due.toLocaleString('en-IN');
+      if (typeof renderTables === 'function') renderTables();
     }
 
     function exportCSV() {
@@ -1263,30 +1253,46 @@
     };
 
     const defaultProduction = [
-      { date: 'Today', stage: 'Molding (Pathai)', team: 'Ramesh & Team', qty: 6500, rate: '₹700', total: '₹4,550' },
-      { date: 'Today', stage: 'Unloading (Nikasi)', team: 'Mahesh & Team', qty: 8000, rate: '₹400', total: '₹3,200' },
-      { date: 'Yesterday', stage: 'Molding (Pathai)', team: 'Suresh Kumar', qty: 2400, rate: '₹700', total: '₹1,680' }
+      { factory: 'f1', date: 'Today', stage: 'Molding (Pathai)', team: 'Ramesh & Team', qty: 6500, rate: '₹700', total: '₹4,550' },
+      { factory: 'f1', date: 'Today', stage: 'Unloading (Nikasi)', team: 'Mahesh & Team', qty: 8000, rate: '₹400', total: '₹3,200' },
+      { factory: 'f2', date: 'Yesterday', stage: 'Molding (Pathai)', team: 'Suresh Kumar', qty: 4200, rate: '₹700', total: '₹2,940' },
+      { factory: 'f3', date: 'Today', stage: 'Molding (Pathai)', team: 'Anil & Team', qty: 5000, rate: '₹700', total: '₹3,500' }
     ];
 
     const defaultSales = [
-      { date: 'Today', customer: 'Patel Builders', grade: 'Awwal • 10,000', vehicle: 'TR-04-1122', total: 75000, paid: 50000 },
-      { date: 'Today', customer: 'Sharma Hardware', grade: 'Doyam • 5,000', vehicle: 'TR-04-8891', total: 27500, paid: 27500 },
-      { date: 'Yesterday', customer: 'City Infra Co.', grade: 'Awwal • 15,000', vehicle: 'TK-09-4410', total: 112500, paid: 13000 }
+      { factory: 'f1', date: 'Today', customer: 'Patel Builders', grade: 'Awwal • 10,000', vehicle: 'TR-04-1122', total: 75000, paid: 50000 },
+      { factory: 'f2', date: 'Today', customer: 'Sharma Hardware', grade: 'Doyam • 5,000', vehicle: 'TR-04-8891', total: 27500, paid: 27500 },
+      { factory: 'f3', date: 'Yesterday', customer: 'City Infra Co.', grade: 'Awwal • 15,000', vehicle: 'TK-09-4410', total: 112500, paid: 67500 }
     ];
 
     const defaultWorkers = [
-      { name: 'Ramesh & Team', role: 'Molding (Pathai)', earned: 24500, advance: 8000 },
-      { name: 'Suresh Kumar', role: 'Molding (Pathai)', earned: 9800, advance: 3000 },
-      { name: 'Vikram Singh', role: 'Fireman (Jalai)', earned: 4550, advance: 1000 },
-      { name: 'Mahesh & Team', role: 'Unloading (Nikasi)', earned: 18400, advance: 5000 }
+      { factory: 'f1', name: 'Ramesh & Team', role: 'Molding (Pathai)', earned: 24500, advance: 8000 },
+      { factory: 'f2', name: 'Suresh Kumar', role: 'Molding (Pathai)', earned: 9800, advance: 3000 },
+      { factory: 'f1', name: 'Vikram Singh', role: 'Fireman (Jalai)', earned: 4550, advance: 1000 },
+      { factory: 'f3', name: 'Mahesh & Team', role: 'Unloading (Nikasi)', earned: 18400, advance: 5000 }
     ];
 
     const defaultExpenses = [
-      { date: 'Today', cat: 'Fuel', desc: 'Diesel for Tractor #2', by: 'Cash', amount: 3200 },
-      { date: 'Today', cat: 'Welfare', desc: 'Tea & snacks for kiln workers', by: 'Cash', amount: 450 },
-      { date: 'Yesterday', cat: 'Maintenance', desc: 'Molding frame repairs (12 pcs)', by: 'UPI', amount: 1800 }
+      { factory: 'f1', date: 'Today', cat: 'Fuel', desc: 'Diesel for Tractor #2', by: 'Cash', amount: 3200 },
+      { factory: 'f2', date: 'Today', cat: 'Welfare', desc: 'Tea & snacks for kiln workers', by: 'Cash', amount: 450 },
+      { factory: 'f3', date: 'Yesterday', cat: 'Maintenance', desc: 'Molding frame repairs (12 pcs)', by: 'UPI', amount: 1800 }
     ];
 
+    const defaultSupplies = [
+      { factory: 'f1', mat: 'Steam Coal', stock: '18.5 Tons', last: '₹1,85,000 (15T)', sup: 'Eastern Coal Traders', status: 'Low Stock', badge: 'badge-amber' },
+      { factory: 'f1', mat: 'Clay / Brick Earth', stock: '420 Trolleys', last: '₹60,000 (100T)', sup: 'Local Excavation', status: 'Healthy', badge: 'badge-green' },
+      { factory: 'f2', mat: 'Steam Coal', stock: '11.0 Tons', last: '₹1,20,000 (10T)', sup: 'Bihar Coal Co.', status: 'Healthy', badge: 'badge-green' },
+      { factory: 'f3', mat: 'Diesel (Tractor)', stock: '90 Liters', last: '₹8,500 (100L)', sup: 'Highway Pump', status: 'Low Stock', badge: 'badge-amber' }
+    ];
+
+    const defaultChambers = [
+      { factory: 'f1', name: 'Chamber #14 (Current)', bricks: '32,000', coal: '4.8 Tons', per1k: '150 kg', status: 'Firing', badge: 'badge-amber' },
+      { factory: 'f2', name: 'Chamber #9 (Current)', bricks: '28,000', coal: '4.1 Tons', per1k: '146 kg', status: 'Firing', badge: 'badge-amber' },
+      { factory: 'f3', name: 'Chamber #6 (Completed)', bricks: '30,000', coal: '4.4 Tons', per1k: '147 kg', status: 'Completed', badge: 'badge-green' }
+    ];
+
+    const suppliesData = JSON.parse(localStorage.getItem('bw_supplies')) || [...defaultSupplies];
+    const chambersData = JSON.parse(localStorage.getItem('bw_chambers')) || [...defaultChambers];
     const productionData = JSON.parse(localStorage.getItem('bw_production')) || [...defaultProduction];
     const salesData = JSON.parse(localStorage.getItem('bw_sales')) || [...defaultSales];
     const workersData = JSON.parse(localStorage.getItem('bw_workers')) || [...defaultWorkers];
@@ -1328,9 +1334,14 @@
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
+    function matchFactory(item) {
+      if (currentFactory === 'all') return true;
+      return (item.factory || 'f1') === currentFactory;
+    }
+
     function renderTables() {
       const prodBody = document.getElementById('production-body');
-      prodBody.innerHTML = productionData.map(p => `
+      prodBody.innerHTML = productionData.filter(matchFactory).map(p => `
         <tr>
           <td>${p.date}</td>
           <td><span class="badge badge-brick">${p.stage}</span></td>
@@ -1344,6 +1355,7 @@
       const salesQuery = (document.getElementById('search-sales')?.value || '').trim().toLowerCase();
       const salesBody = document.getElementById('sales-body');
       salesBody.innerHTML = salesData.map((s, idx) => {
+        if (!matchFactory(s)) return '';
         if (salesQuery && !s.customer.toLowerCase().includes(salesQuery) && !s.vehicle.toLowerCase().includes(salesQuery)) return '';
         const bal = s.total - s.paid;
         return `
@@ -1361,7 +1373,7 @@
       }).join('');
 
       const ledgerMap = {};
-      salesData.forEach(s => {
+      salesData.filter(matchFactory).forEach(s => {
         if (!ledgerMap[s.customer]) ledgerMap[s.customer] = { total: 0, paid: 0 };
         ledgerMap[s.customer].total += s.total;
         ledgerMap[s.customer].paid += s.paid;
@@ -1380,6 +1392,7 @@
 
       const workerQuery = (document.getElementById('search-workers')?.value || '').trim().toLowerCase();
       document.getElementById('workers-body').innerHTML = workersData.map((w, idx) => {
+        if (!matchFactory(w)) return '';
         if (workerQuery && !w.name.toLowerCase().includes(workerQuery) && !w.role.toLowerCase().includes(workerQuery)) return '';
         const net = w.earned - w.advance;
         return `
@@ -1393,16 +1406,34 @@
           </tr>
         `;
       }).join('');
+      const dashWorkers = document.getElementById('dash-workers-body');
+      if (dashWorkers) {
+        dashWorkers.innerHTML = workersData.filter(matchFactory).slice(0, 4).map(w => `
+          <tr><td>${w.name}</td><td>${w.role}</td><td>Active</td><td>₹${w.earned.toLocaleString('en-IN')}</td></tr>
+        `).join('');
+      }
+      const supBody = document.getElementById('supplies-body');
+      if (supBody) {
+        supBody.innerHTML = suppliesData.filter(matchFactory).map(s => `
+          <tr><td>${s.mat}</td><td>${s.stock}</td><td>${s.last}</td><td>${s.sup}</td><td><span class="badge ${s.badge}">${s.status}</span></td></tr>
+        `).join('');
+      }
+      const chBody = document.getElementById('chambers-body');
+      if (chBody) {
+        chBody.innerHTML = chambersData.filter(matchFactory).map(c => `
+          <tr><td>${c.name}</td><td>${c.bricks}</td><td>${c.coal}</td><td>${c.per1k}</td><td><span class="badge ${c.badge}">${c.status}</span></td></tr>
+        `).join('');
+      }
       const expBody = document.getElementById('expenses-body');
       if (expBody) {
-        expBody.innerHTML = expensesData.map(e => `
+        expBody.innerHTML = expensesData.filter(matchFactory).map(e => `
           <tr><td>${e.date}</td><td>${e.cat}</td><td>${e.desc}</td><td>${e.by}</td><td><strong>₹${e.amount.toLocaleString('en-IN')}</strong></td></tr>
         `).join('');
       }
-      if (typeof applyAdminUI === 'function') applyAdminUI();
+
 
       const dashSales = document.getElementById('dash-sales-body');
-      dashSales.innerHTML = salesData.slice(0, 3).map(s => {
+      dashSales.innerHTML = salesData.filter(matchFactory).slice(0, 3).map(s => {
         const bal = s.total - s.paid;
         return `
           <tr>
@@ -1732,8 +1763,10 @@
       const qty = parseInt(document.getElementById('entry-qty').value, 10) || 1000;
       const amount = parseInt(document.getElementById('entry-amount').value, 10) || 0;
 
+      const targetFactory = currentFactory === 'all' ? 'f1' : currentFactory;
       if (type === 'production') {
         productionData.unshift({
+          factory: targetFactory,
           date: 'Today',
           stage: 'Molding (Pathai)',
           team: name,
